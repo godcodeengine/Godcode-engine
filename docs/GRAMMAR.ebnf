@@ -28,7 +28,7 @@ creation_block  = "BEGIN" "CREATION" NEWLINE
 
 statement_seq   = { statement NEWLINE } ;
 
-statement       = declare_stmt | breathe_stmt | reveal_stmt | prophesy_stmt
+statement       = declare_stmt | reshape_stmt | breathe_stmt | reveal_stmt | prophesy_stmt
                 | ascend_stmt | reflect_stmt | bless_stmt | anoint_stmt
                 | seal_stmt | testify_stmt | if_stmt | for_stmt | while_stmt
                 | break_stmt | continue_stmt | try_stmt | define_rite_stmt
@@ -42,6 +42,11 @@ declare_stmt    = "DECLARE" "INTENT" string "ON" ident
    INTENT and then a quoted string; the words INTENT and ON are soft
    keywords, so DECLARE intent AS x keeps working. Multiple comma
    values become a list. *)
+
+reshape_stmt    = "RESHAPE" ident "AS" expr ;
+(* RESHAPE reshapes a name that already exists, in the scope that holds it.
+   RESHAPE is a soft keyword: only RESHAPE followed by a name and then
+   the word AS takes this path, so DECLARE reshape AS x keeps working. *)
 
 breathe_stmt    = "BREATHE" "LIFE" "INTO" ident ;
 reveal_stmt     = "REVEAL" "(" expr ")" ;
@@ -59,11 +64,15 @@ testify_stmt    = "TESTIFY" expr ;
 
 if_stmt         = "IF" expr "THEN" NEWLINE
                   statement_seq
+                  { "ELSE" "IF" expr "THEN" NEWLINE statement_seq }
                   [ "ELSE" NEWLINE statement_seq ]
                   "ENDIF"
                 | "IF" expr "THEN" statement [ "ELSE" statement ] ;
-(* There is no ELSE IF token. An ELSE IF chain is a nested IF in the
-   ELSE branch. In the inline form both branches stay on one line. *)
+(* ELSE IF is two words, not a token: in the block form, an IF written
+   straight after ELSE joins the ladder and shares the one ENDIF. The
+   tree holds it as a nested IF (marked chained) in the ELSE branch.
+   In the inline form, ELSE IF is simply an inline IF as the ELSE
+   statement, and both branches stay on one line. *)
 
 (* --- cycles --- *)
 

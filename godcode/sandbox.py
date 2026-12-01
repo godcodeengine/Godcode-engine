@@ -40,7 +40,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable
 
-from godcode.errors import GodCodeError, SandboxViolation
+from godcode.errors import GodCodeError, RiteDepthError, SandboxViolation
 
 __all__ = [
     "SandboxPolicy",
@@ -529,7 +529,7 @@ def run_sandboxed_with_interpreter(
     try:
         with _time_limit(policy.timeout_seconds, guard):
             interpreter.run_source(source, source_name=source_name)
-    except RecursionError:
+    except (RecursionError, RiteDepthError):
         raise SandboxViolation(
             "The sandbox withholds this power: the rites called upon "
             "themselves past the deep places. The recursion budget is "
