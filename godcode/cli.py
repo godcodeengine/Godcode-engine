@@ -494,10 +494,20 @@ class CanonicalFormatter:
     def _stmt_IfStmt(self, node) -> None:
         self._line(f"IF {self._expr(node.cond)} THEN")
         self._block(node.then_body)
+        # Walk an ELSE IF ladder, closing it with a single ENDIF.
+        while (len(node.else_body) == 1
+               and type(node.else_body[0]).__name__ == "IfStmt"
+               and getattr(node.else_body[0], "chained", False)):
+            node = node.else_body[0]
+            self._line(f"ELSE IF {self._expr(node.cond)} THEN")
+            self._block(node.then_body)
         if node.else_body:
             self._line("ELSE")
             self._block(node.else_body)
         self._line("ENDIF")
+
+    def _stmt_Assign(self, node) -> None:
+        self._line(f"RESHAPE {node.name} AS {self._expr(node.value)}")
 
     def _stmt_ForLoop(self, node) -> None:
         self._line(f"FOR {node.var} IN {self._expr(node.iterable)}")

@@ -110,7 +110,7 @@ The braces may hold any expression: names, arithmetic, comparisons, builtin rite
 
 - `DECLARE` **always defines in the current scope.** There is no rebinding of outer scopes. Declaring a name that exists outside creates (or updates) it in the current scope instead.
 - A `WHILE` body runs in the **enclosing scope** (no new scope), so `DECLARE count AS count - 1` inside a `WHILE` loop updates the very name the loop's condition watches.
-- A `FOR` body runs in **one child scope** that lasts for the whole loop, holding the loop variable. `DECLARE` inside a `FOR` body shadows the outer scope and does not touch it, so accumulation in `FOR` loops does not work the way it does in `WHILE` loops.
+- A `FOR` body runs in **one child scope** that lasts for the whole loop, holding the loop variable. `DECLARE` inside a `FOR` body shadows the outer scope and does not touch it. To change an outer name from inside a loop or a rite, use `RESHAPE name AS value` (below): it reshapes the name where it lives.
 - An `IF`/`ELSE` body runs in the enclosing scope. There is no new scope.
 - A rite call runs in a **child scope of the rite's definition site** (a closure): rites remember where they were born.
 - `REFLECT` prints every name visible in the current scope (`name = value`, one per line).
@@ -126,6 +126,19 @@ DECLARE pi AS 3.14159
 DECLARE prophets AS :Isaiah, :Elijah, :Jeremiah   # a list of three symbols
 DECLARE pair AS [1, "two"]
 ```
+
+### `RESHAPE name AS value`
+Reshapes a name that **already exists**, in the scope that holds it. Where `DECLARE` always binds in the current scope, `RESHAPE` walks outward to find the name, so it is the way to accumulate inside a `FOR` loop or to change an outer name from a rite:
+
+```godcode
+DECLARE total AS 0
+FOR price IN [12, 30, 8]
+  RESHAPE total AS total + price
+ENDFOR
+REVEAL(total)        # 50
+```
+
+`RESHAPE` on a name that was never declared is an error (*"There is no 'total' to reshape."*), and the linter flags it before the run (GC002). `RESHAPE` is a soft word, so a vessel may still be named `reshape`.
 
 ### `BREATHE LIFE INTO name`
 Breathes life into something bound — today, a contract. The name must already exist.
@@ -272,7 +285,21 @@ ELSE
 ENDIF
 ```
 
-`IF`s nest freely, and an `ELSE` always belongs to the nearest `IF`:
+**ELSE IF** builds a ladder of choices that closes with one `ENDIF`. The first branch whose condition holds runs, and the rest are passed over:
+
+```godcode
+IF score >= 80 THEN
+  REVEAL("distinction")
+ELSE IF score >= 60 THEN
+  REVEAL("merit")
+ELSE IF score >= 50 THEN
+  REVEAL("pass")
+ELSE
+  REVEAL("try again")
+ENDIF
+```
+
+`IF`s also nest freely, and an `ELSE` always belongs to the nearest `IF`:
 
 ```godcode
 IF n % 35 IS 0 THEN

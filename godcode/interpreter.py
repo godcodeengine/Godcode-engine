@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import os
 import random
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Optional
@@ -24,6 +25,7 @@ from godcode.ast import (
     CallExpr,
     Continue,
     CreationBlock,
+    Assign,
     Declare,
     DeclareIntent,
     DeclarePermission,
@@ -58,6 +60,7 @@ from godcode.errors import (
     GodCodeError,
     GodRuntimeError,
     ReturnSignal,
+    RiteDepthError,
     SandboxViolation,
     with_suggestion,
 )
@@ -71,6 +74,16 @@ _WHILE_ITERATION_CAP = 100_000
 
 class Interpreter:
     """Walks the God Code AST and brings it to life."""
+
+    # How deep rites may call upon rites before the descent is stopped
+    # with a gentle error (instead of Python's RecursionError).
+    MAX_RITE_DEPTH = 1000
+    # Each rite call walks through roughly a dozen Python frames, so the
+    # host's default recursion limit (1000) would stop a scroll near 90
+    # calls deep. run() lifts the limit for its own duration. Python 3.11+
+    # keeps pure-Python calls off the C stack, so a high limit is safe
+    # there; 3.10 gets a more modest one.
+    _PY_RECURSION_LIMIT = 20000 if sys.version_info >= (3, 11) else 8000
 
     def __init__(
         self,
@@ -219,16 +232,29 @@ class Interpreter:
         self._bind_manifest_guard()
         # --- end permission manifests ---
         self._open_log()
+        saved_limit = sys.getrecursionlimit()
+        if saved_limit < self._PY_RECURSION_LIMIT:
+            sys.setrecursionlimit(self._PY_RECURSION_LIMIT)
         try:
             self._log(f"SESSION BEGIN {source_name} {self._now()}")
             try:
                 self._exec_block(self._statements_of(program), self.env)
+            except RecursionError:
+                # A backstop: expressions nested past the deep places
+                # (not rite calls, which MAX_RITE_DEPTH answers first).
+                raise RiteDepthError(
+                    "This creation reaches deeper than the engine can "
+                    "follow. Break the work into smaller rites or loops.",
+                    self.call_stack[-1]["line"] if self.call_stack else None,
+                ) from None
             except AscendSignal:
                 message = "🕊 Creation ascended in peace."
                 print(message)
                 self._log("ASCEND :: the creation ascended in peace")
             self._log(f"SESSION END {source_name}")
         finally:
+            if sys.getrecursionlimit() != saved_limit:
+                sys.setrecursionlimit(saved_limit)
             self._close_log()
 
     def run_source(self, source: str, source_name: str = "<creation>") -> None:
@@ -310,6 +336,13 @@ class Interpreter:
             self._exec_block(stmt.statements, env)
         elif isinstance(stmt, Declare):
             env.define(stmt.name, self._eval_expr(stmt.value, env))
+        elif isinstance(stmt, Assign):
+            value = self._eval_expr(stmt.value, env)
+            try:
+                env.set_existing(stmt.name, value)
+            except GodRuntimeError as err:
+                self._attach_line(err, stmt.line)
+                raise
         elif isinstance(stmt, DeclareIntent):
             self._exec_declare_intent(stmt)
         elif isinstance(stmt, DeclarePermission):
@@ -946,6 +979,14 @@ class Interpreter:
                 f"but {got} {'was' if got == 1 else 'were'} brought.",
                 line,
             )
+        if len(self.call_stack) > self.MAX_RITE_DEPTH:
+            raise RiteDepthError(
+                f"Rite '{rite.name}' has called upon itself more than "
+                f"{self.MAX_RITE_DEPTH} times without returning. The descent "
+                "has no floor. Give the rite a way to stop (an IF that "
+                "RETURNs before calling again).",
+                line,
+            )
         # --- v4.0: intent layer — discern the rite's actual intent when it
         # carries a declared one. Never fails the run; counsel, don't punish.
         declared = self.intents.get(rite.name)
@@ -1474,7 +1515,7 @@ class Interpreter:
     def _summarize(stmt) -> str:
         name = getattr(stmt, "name", "")
         extra = ""
-        if isinstance(stmt, Declare):
+        if isinstance(stmt, (Declare, Assign)):
             extra = f" {stmt.name}"
         elif isinstance(stmt, DeclareIntent):
             extra = f" {stmt.rite}"
