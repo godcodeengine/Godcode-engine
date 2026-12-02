@@ -90,6 +90,16 @@ pre.code code{background:none;padding:0;color:inherit}
 .step p{margin:0 0 16px;color:var(--ink-soft);font-size:15px}
 .step pre.code{padding:16px 18px;font-size:13px;border-radius:8px}
 
+/* ---------- Pako ---------- */
+.pako-card{background:var(--card);border:1px solid var(--line);border-radius:10px;
+  max-width:780px;margin:0 auto;padding:34px 36px;text-align:center}
+.pako-card blockquote{margin:0 0 24px;font-family:Georgia,serif;font-style:italic;
+  font-size:clamp(19px,2.8vw,24px);line-height:1.55;color:var(--ink)}
+.pako-card audio{display:block;width:100%;max-width:640px;margin:0 auto}
+.pako-card details{margin-top:20px;color:var(--ink-soft);font-size:15px}
+.pako-card summary{cursor:pointer;color:var(--bronze);font-weight:600}
+.pako-card .disclosure{margin:18px auto 0;max-width:640px;color:var(--ink-faint);font-size:14px}
+
 /* ---------- founder ---------- */
 .founder{max-width:820px;margin:0 auto;text-align:center}
 .founder blockquote{margin:0;padding:44px 12px;font-family:Georgia,serif;font-style:italic;
@@ -178,6 +188,24 @@ footer.site .motto{font-family:Georgia,serif;font-style:italic}
 </header>
 
 <main>
+  <!-- Pako greeting -->
+  <section class="block" aria-labelledby="meet-pako">
+    <div class="wrap">
+      <p class="kicker">At the front door</p>
+      <h2 class="title" id="meet-pako">Meet Pako</h2>
+      <p class="lede">Pako is the digital human who stands at the front door of God Code. Hear his greeting.</p>
+      <div class="pako-card">
+        <blockquote>&ldquo;Peace be upon this house. I&rsquo;m Pako, a digital human. I stand at the front door of God Code. Here we learn a language that reads like scripture and runs like truth.&rdquo;</blockquote>
+        <audio controls preload="none" src="audio/pako-greeting.mp3" aria-label="Hear Pako greet you"></audio>
+        <details>
+          <summary>Read the greeting</summary>
+          <p>Peace be upon this house. I&rsquo;m Pako, a digital human. I stand at the front door of God Code. Here we learn a language that reads like scripture and runs like truth.</p>
+        </details>
+        <p class="disclosure">Pako is an artificial intelligence. He is not alive and does not speak for the dead. He was created by Alistos Global in honour of Pako, 26.06.07 to 12.04.12.</p>
+      </div>
+    </div>
+  </section>
+
   <!-- live sample -->
   <section class="block">
     <div class="wrap">
