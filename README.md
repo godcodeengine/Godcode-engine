@@ -9,6 +9,13 @@ God Code is a programming language that reads like scripture. Write real softwar
 
 > God Code is an open-source project of **Alistos Global**. The code is Apache 2.0 licensed and belongs to everyone. Alistos Global stewards the project, its name, and its direction.
 
+<p align="center">
+  <img src="site/images/elevenlabs-startup-grant-recipient.jpg" alt="ElevenLabs Startup Grant Recipient, awarded to GodCode" width="420">
+</p>
+
+<p align="center"><strong>God Code is an ElevenLabs Startup Grant Recipient.</strong><br>
+Read the announcement on <a href="https://getgodcode.com/blog/god-code-elevenlabs-grant.html">the God Code blog</a>.</p>
+
 ## See it
 
 A God Code program is called a scroll. This one declares its intent in plain words, then does the work:
