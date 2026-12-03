@@ -100,6 +100,11 @@ pre.code code{background:none;padding:0;color:inherit}
 .pako-card summary{cursor:pointer;color:var(--bronze);font-weight:600}
 .pako-card .disclosure{margin:18px auto 0;max-width:640px;color:var(--ink-faint);font-size:14px}
 
+/* ---------- grant recipient ---------- */
+.grant-recipient{max-width:620px;margin:34px auto 0;text-align:center}
+.grant-recipient img{display:block;width:100%;max-width:520px;height:auto;margin:0 auto;border:1px solid var(--line);border-radius:14px}
+.grant-recipient p{color:var(--ink-soft);font-size:16px;margin:22px auto 0;max-width:560px}
+
 /* ---------- founder ---------- */
 .founder{max-width:820px;margin:0 auto;text-align:center}
 .founder blockquote{margin:0;padding:44px 12px;font-family:Georgia,serif;font-style:italic;
@@ -135,6 +140,7 @@ pre.code code{background:none;padding:0;color:inherit}
 footer.site{border-top:1px solid var(--line);margin-top:48px;padding:40px 24px 52px;
   text-align:center;color:var(--ink-faint);font-size:14px}
 footer.site img{width:38px;height:38px;border-radius:9px;margin-bottom:14px}
+footer.site img.grant{width:200px;height:auto;border-radius:0;margin:18px 0 0}
 footer.site .fl{display:flex;gap:24px;justify-content:center;flex-wrap:wrap;margin-bottom:16px}
 footer.site .fl a{font-size:15px}
 footer.site p{margin:6px 0}
@@ -202,6 +208,19 @@ footer.site .motto{font-family:Georgia,serif;font-style:italic}
           <p>Peace be upon this house. I am Pako, a digital human. I stand at the front door of God Code. Here we learn a language that reads like scripture and runs like truth.</p>
         </details>
         <p class="disclosure">Pako is an artificial intelligence. He is not alive and does not speak for the dead. He was created by Alistos Global in honour of Pako, 26.06.07 to 12.04.12.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ElevenLabs grant recipient -->
+  <section class="block" aria-labelledby="elevenlabs-grant">
+    <div class="wrap">
+      <p class="kicker">Beautiful news</p>
+      <h2 class="title" id="elevenlabs-grant">ElevenLabs Startup Grant Recipient</h2>
+      <div class="grant-recipient">
+        <img src="images/elevenlabs-startup-grant-recipient.jpg" alt="ElevenLabs Startup Grant Recipient, awarded to GodCode">
+        <p>God Code has received an ElevenLabs Grant. This support helps us develop the voice experience at the front door of God Code.</p>
+        <p class="center-link"><a href="blog/god-code-elevenlabs-grant.html">Read the announcement &rarr;</a></p>
       </div>
     </div>
   </section>
@@ -390,6 +409,7 @@ godcode repl   # live mode</pre>
   </div>
   <p>God Code is an open-source project of Alistos Global &middot; Built with intention by Alakanani Itireleng &middot; Apache 2.0 License</p>
   <p class="motto">&ldquo;You are not a coder. You are a creator.&rdquo;</p>
+  <p><a href="https://elevenlabs.io/startup-grants"><img class="grant" src="https://eleven-public-cdn.elevenlabs.io/payloadcms/pwsc4vchsqt-ElevenLabsGrants.webp" alt="ElevenLabs Grants"></a></p>
 </footer>
 
 <script>
