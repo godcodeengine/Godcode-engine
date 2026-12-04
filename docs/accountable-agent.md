@@ -88,7 +88,9 @@ read both without parsing prose.
 
 ## What comes next
 
-The other two flagship demos follow the same shape: the covenant
-contract (a savings circle expressed as rites with declared intent,
-sealed on the ledger) and the first-program path (ten minutes in the
-playground, from first line to shared link).
+The covenant contract flagship demo now stands beside this one: a
+savings circle expressed as a rite with declared intent and contract
+clauses, sealed on the ledger only after the contract is kept. See
+`docs/covenant-contract.md`. The remaining flagship path is the
+first-program path: ten minutes in the playground, from first line to
+shared link.
