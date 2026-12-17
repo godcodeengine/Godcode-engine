@@ -48,9 +48,21 @@ hooks from other pillars).
 {"tool":"godcode","command":"run","file":"scroll.god","ok":true,
  "output":["42"],"seals":[{"block":0,"hash":"b9637bbd…"}],
  "intents":[{"rite":"evening_blessing","declared":"bring peace",
-             "discerned":"Blessing of peace","confidence":0.27,"aligned":true}],
+             "discerned":"Controlled data access","confidence":0.0833,
+             "status":"unverified",
+             "hint":{"verdict":"not enough to judge","confidence":0.0833,
+                     "shared_keywords":[]},
+             "aligned":false}],
  "error":null,"stats":{"ms":1}}
 ```
+
+The entry above is honest about what it knows: the rite only prints the
+word "peace", and once its string literal is stripped, nothing is left
+but the bare `REVEAL()`, read as a data-access theme at 8%, far below
+the quarter needed to judge. So the intent stands unverified. A rite
+whose contract clauses all held would read `"status":"kept"` instead.
+`aligned` is deprecated, kept for one release, and is true only when
+the status is kept.
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -60,7 +72,7 @@ hooks from other pillars).
 | `ok` | boolean | `true` when the run completed without a God Code error |
 | `output` | string[] | Every line printed during the run, in order — REVEAL lines plus engine notices such as `[SEAL]` and the ascension message |
 | `seals` | array | Covenant blocks sealed during this run: `{"block": <index>, "hash": <sha256 hex>}` |
-| `intents` | array | Intent checks recorded during this run: `{"rite", "declared", "discerned", "confidence", "aligned"}` — one entry per invocation of a rite carrying a `DECLARE INTENT` |
+| `intents` | array | Intent checks recorded during this run: `{"rite", "declared", "discerned", "confidence", "status", "hint", "aligned"}`. One entry per invocation of a rite carrying a `DECLARE INTENT`. `status` is kept when the rite's contract clauses all held, broken when one broke, and unverified when the rite carries no clauses. `hint` is the word match (`verdict`, `confidence`, `shared_keywords`); a word match is a hint, not proof. `aligned` is deprecated, kept for one release, and is true only when the status is kept |
 | `error` | object \| null | On runtime failure: `{line, col, code, severity, message, hint}` (same shape as a diagnostic, minus `hint` when none); `null` on success |
 | `stats.ms` | int | Wall-clock milliseconds for lex + parse + run |
 
@@ -107,7 +119,8 @@ generate → check --json → fix from diagnostics → run --sandbox --json
 4. **Execute** with `godcode run --sandbox --json`; never run untrusted
    scrolls without `--sandbox`.
 5. **Inspect** `output`, `error`, `seals`, and `intents`; iterate until `ok`
-   is true and every intent is aligned.
+   is true and every declared intent is either kept by its clauses or
+   honestly reported as unverified.
 
 ## Tongues: keywords in other languages
 
@@ -124,8 +137,9 @@ word table. Never invent tongue words: use only the documented table.
 Mini-Pillar 5 made God Code legible to agents; declared intent makes agents legible
 to God Code. The `run --json` report now carries an **`intents` array** —
 every rite's declared intent, the intent the Spirit discerned, the
-confidence, and whether they aligned — so an agent's *intent* is auditable
-end to end. Three new commands complete the picture:
+confidence, its status (kept, broken, or unverified), and the word hint,
+so an agent's *intent* is auditable end to end. A word match is a hint,
+not proof: only contract clauses keep or break an intent. Three new commands complete the picture:
 
 - **`godcode intent "words..." [--json]`** — resolve the intent behind any
   words through the Spirit Engine.

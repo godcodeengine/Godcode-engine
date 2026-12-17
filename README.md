@@ -35,7 +35,7 @@ BEGIN CREATION
 END CREATION
 ```
 
-Run it, and the engine reports back in machine-readable form: the three lines revealed, and an `intents` entry showing the declared intent, what the engine discerned ("Blessing of peace"), and `aligned: true`.
+Run it, and the engine reports back in machine-readable form: the three lines revealed, and an `intents` entry showing the declared intent, what the engine discerned, and an honest word hint. The rite only prints the word "peace", so once its string literals are stripped the words are too thin to judge, and the entry says "not enough to judge" with its confidence, its status `unverified`, and `aligned: false`. A word match is a hint, not proof: only contract clauses can keep or break a declared intent.
 
 ```
 peace upon this house

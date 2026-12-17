@@ -1,8 +1,11 @@
 # Intent demo — DECLARE INTENT names a rite's purpose in plain words.
-# When the rite is invoked, the Spirit discerns whether its words still
-# walk in the declared intent: alignment is blessed, drift is counseled.
-# Nothing in the intent layer can fail the run; the Spirit counsels, it
-# does not condemn.
+# When the rite is invoked, the Spirit reports the word match honestly:
+# a word merely printed inside a string does not count, and below a
+# confidence of one quarter the report says "not enough to judge". A
+# word match is a hint, not proof. Only the contract clauses can keep
+# or break a declared intent, and the run report says which: kept,
+# broken, or unverified. Nothing in the intent layer can fail the run;
+# the Spirit counsels, it does not condemn.
 #
 # Beneath the intent sits its checkable half: the contract clauses
 # (REQUIRE, ENSURE, NEVER) inside morning_baking. Where the Spirit
@@ -18,6 +21,8 @@ BEGIN CREATION
   END RITE
 
   DEFINE RITE war_drum()
+    DECLARE contract AS 1
+    DECLARE manifest AS 2
     DECLARE tally AS 1 + 2
     REVEAL(tally)
   END RITE

@@ -43,10 +43,11 @@ def _run_cli(*argv):
 
 
 def _validate(name, doc):
-    from pathlib import Path
+    from godcode.tools import read_schema
 
-    schema = json.loads(
-        (Path(SCHEMA_DIR) / f"{name}.json").read_text(encoding="utf-8"))
+    text, error = read_schema(name)
+    assert error is None, name
+    schema = json.loads(text)
     jsonschema.Draft202012Validator.check_schema(schema)
     jsonschema.Draft202012Validator(schema).validate(doc)
     return schema
@@ -94,11 +95,14 @@ def test_schema_files_are_valid_draft_2020_12():
 def test_schema_ids_are_date_based_and_documented():
     from pathlib import Path
 
+    from godcode.tools import SCHEMA_DATES, read_schema
+
     doc = (Path("docs") / "machine-interfaces.md").read_text(encoding="utf-8")
     for name in ("check", "run", "explain", "ledger-verify"):
-        schema = json.loads(
-            (Path(SCHEMA_DIR) / f"{name}.json").read_text(encoding="utf-8"))
-        assert "2026-10" in schema["$id"], name
+        text, error = read_schema(name)
+        assert error is None, name
+        schema = json.loads(text)
+        assert SCHEMA_DATES[name] in schema["$id"], name
         assert schema["$id"] in doc, f"{name} $id missing from docs"
 
 
@@ -285,7 +289,7 @@ def test_bridge_get_schema():
     result = call_tool("get_schema", {"name": "run"})
     assert result["ok"] is True
     assert result["schema"]["$id"] == \
-        "https://getgodcode.com/schemas/2026-10/run.json"
+        "https://getgodcode.com/schemas/2026-12/run.json"
 
 
 def test_bridge_get_schema_unknown():
