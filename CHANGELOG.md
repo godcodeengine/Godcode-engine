@@ -6,6 +6,9 @@ All notable changes to the God Code engine are recorded here, that the generatio
 
 ## Unreleased
 
+### Changed
+- **The intent check now tells the truth about itself.** `DECLARE INTENT` used to bless a rite as aligned when its words shared a single keyword with the declared intent, even a word it merely printed inside a string. The engine now strips string literals before matching, so words merely spoken do not count, and below a confidence of one quarter the report says "not enough to judge" instead of giving a verdict. Run reports carry `status` (kept when the rite's contract clauses all held, broken when one broke, unverified when the rite carries no clauses) and a word `hint` with its verdict, confidence, and shared keywords. The old `aligned` field is kept for one release and is true only when the status is kept. The run schema moves to a new dated shape, and the README, language reference, agent docs, and `godcode intent` output all describe the check as a word-based hint, not verification.
+
 ### Added
 - **`RESHAPE name AS value`: accumulation that works everywhere.** `DECLARE` always binds in the current scope, so inside a `FOR` loop (which has its own scope) `DECLARE total AS total + x` quietly made a new inner `total` and left the outer one at zero. `RESHAPE` reshapes a name where it already lives, so totals, counters and flags work the same in `FOR`, `WHILE`, `IF` and rites. Reshaping a name that was never declared is a gentle error, and the linter flags it (GC002). `RESHAPE` is a soft word, so existing scrolls with a vessel named `reshape` keep working.
 - **`ELSE IF` ladders.** A choice between many paths no longer needs a staircase of nested `IF`s and `ENDIF`s: `IF … ELSE IF … ELSE … ENDIF` closes once. The formatter keeps ladders flat.

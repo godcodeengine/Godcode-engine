@@ -40,12 +40,17 @@ DRIFT_SCROLL = """\
 BEGIN CREATION
   DECLARE INTENT "bring peace to the household" ON war_drum
   DEFINE RITE war_drum()
+    DECLARE contract AS 1
+    DECLARE manifest AS 2
     DECLARE tally AS 1 + 2
     REVEAL(tally)
   END RITE
   INVOKE war_drum()
 END CREATION
 """
+# The contract and manifest names are there on purpose: they make the
+# rite's words discern confidently as a different theme ("Deploy smart
+# contract"), so the hint is a genuine "no match", not a thin one.
 
 
 # ------------------------------------------------------------------ parsing
@@ -100,12 +105,23 @@ class TestResolveIntent:
         assert entry["declared"] == "bring peace to the household"
         assert "peace" in entry["shared_keywords"]
 
-    def test_intents_aligned_true_and_false(self):
+    def test_intents_aligned_needs_more_than_one_word(self):
         spirit = SpiritEngine()
-        aligned = spirit.classify("peace upon this house")
-        assert spirit.intents_aligned("bring peace to the household", aligned) is True
+        # One shared word at 9% is not enough to judge: the old blessing
+        # of a single word is exactly the over-promise this change mends.
+        thin = spirit.classify("peace upon this house")
+        assert spirit.intents_aligned("bring peace to the household", thin) is False
+        assert spirit.word_hint("bring peace to the household", thin)["verdict"] == \
+            "not enough to judge"
+        # Three shared words at 27% is a match.
+        sturdy = spirit.classify(
+            "DECLARE peace AS 1\nDECLARE household AS 2\nDECLARE bring AS 3")
+        assert spirit.intents_aligned("bring peace to the household", sturdy) is True
+        # A confidently different theme is no match, not a thin hint.
         drifted = spirit.classify("xqzwk blarg zzzfnord tally seven")
         assert spirit.intents_aligned("bring peace to the household", drifted) is False
+        assert spirit.word_hint("bring peace to the household", drifted)["verdict"] == \
+            "not enough to judge"
 
     def test_tie_break_prefers_the_true_theme(self):
         # "reveal" also appears in an unrelated row; the peace row must win
@@ -118,20 +134,26 @@ class TestResolveIntent:
 
 
 class TestDeclareIntentRuntime:
-    def test_aligned_invocation_blesses_and_records(self, capsys):
+    def test_printing_the_word_is_not_enough_to_judge(self, capsys):
+        # The rite only prints the word "peace". Once its string literal
+        # is stripped, nothing is left but the bare REVEAL(), so the
+        # engine says "not enough to judge" instead of blessing the match.
         interp = _interp()
         interp.run_source(ALIGNED_SCROLL)
         out = capsys.readouterr().out
-        assert "[INTENT] evening_blessing walks in its declared intent" in out
+        assert "[INTENT] evening_blessing: not enough to judge" in out
         assert "[WARNING]" not in out
-        assert interp.intent_checks == [
-            {"rite": "evening_blessing",
-             "declared": "bring peace to the household",
-             "discerned": "Blessing of peace",
-             "confidence": interp.intent_checks[0]["confidence"],
-             "aligned": True}
-        ]
-        assert interp.intent_checks[0]["confidence"] > 0
+        (check,) = interp.intent_checks
+        assert check["rite"] == "evening_blessing"
+        assert check["declared"] == "bring peace to the household"
+        assert check["discerned"] == "Controlled data access"
+        assert check["confidence"] == 0.0833
+        assert check["status"] == "unverified"
+        assert check["hint"] == {"verdict": "not enough to judge",
+                                 "confidence": 0.0833,
+                                 "shared_keywords": []}
+        # Deprecated, kept for one release: false while unverified.
+        assert check["aligned"] is False
 
     def test_drift_warns_but_never_fails_the_run(self, capsys):
         interp = _interp()
@@ -142,6 +164,8 @@ class TestDeclareIntentRuntime:
         assert "3" in interp.output  # the rite still ran to completion
         (check,) = interp.intent_checks
         assert check["rite"] == "war_drum"
+        assert check["status"] == "unverified"
+        assert check["hint"]["verdict"] == "no match"
         assert check["aligned"] is False
 
     def test_intent_without_spirit_is_silent(self, capsys):
@@ -161,7 +185,13 @@ class TestDeclareIntentRuntime:
         output, interp = run_sandboxed_with_interpreter(source)
         assert output  # REVEAL lines captured
         assert len(interp.intent_checks) == 2
-        assert interp.intent_checks[0]["aligned"] is True
+        # Neither rite carries clauses, so both stand unverified: the
+        # first only prints the word "peace", the second drifts.
+        assert interp.intent_checks[0]["status"] == "unverified"
+        assert interp.intent_checks[0]["hint"]["verdict"] == "not enough to judge"
+        assert interp.intent_checks[0]["aligned"] is False
+        assert interp.intent_checks[1]["status"] == "unverified"
+        assert interp.intent_checks[1]["hint"]["verdict"] == "no match"
         assert interp.intent_checks[1]["aligned"] is False
 
 
@@ -175,6 +205,7 @@ class TestIntentCLI:
         out = capsys.readouterr().out
         assert "[INTENT]" in out
         assert "Blessing of peace" in out
+        assert "word match" in out
 
     def test_intent_json(self, capsys):
         try:
@@ -185,6 +216,7 @@ class TestIntentCLI:
         payload = json.loads(capsys.readouterr().out)
         assert payload["command"] == "intent"
         assert payload["result"]["intent"] == "Blessing of peace"
+        # aligned_with is kept for one release, as the word hint it is.
         assert payload["result"]["aligned_with"] == []
 
     def test_run_json_carries_intents_array(self, tmp_path, capsys):
@@ -199,8 +231,13 @@ class TestIntentCLI:
         assert payload["ok"] is True
         (entry,) = payload["intents"]
         assert entry["rite"] == "evening_blessing"
-        assert entry["aligned"] is True
-        assert entry["discerned"] == "Blessing of peace"
+        assert entry["discerned"] == "Controlled data access"
+        assert entry["status"] == "unverified"
+        assert entry["hint"]["verdict"] == "not enough to judge"
+        assert entry["hint"]["confidence"] == 0.0833
+        assert entry["hint"]["shared_keywords"] == []
+        # Deprecated, kept for one release.
+        assert entry["aligned"] is False
 
     def test_run_sandbox_json_carries_intents_array(self, tmp_path, capsys):
         scroll = tmp_path / "drift.god"
@@ -213,6 +250,8 @@ class TestIntentCLI:
         payload = json.loads(capsys.readouterr().out)
         assert payload["ok"] is True
         (entry,) = payload["intents"]
+        assert entry["status"] == "unverified"
+        assert entry["hint"]["verdict"] == "no match"
         assert entry["aligned"] is False
 
     def test_fmt_round_trip(self, tmp_path, capsys):
@@ -228,3 +267,79 @@ class TestIntentCLI:
         assert isinstance(stmt, DeclareIntent)
         assert stmt.text == "bring peace to the household"
         assert stmt.rite == "evening_blessing"
+
+
+# ------------------------------------------------------- honest reporting
+
+
+class TestHonestIntentReporting:
+    def test_word_hint_verdicts(self):
+        spirit = SpiritEngine()
+        # A confident theme that shares words: a match, with its confidence.
+        match = spirit.classify(
+            "DECLARE peace AS 1\nDECLARE household AS 2\nDECLARE bring AS 3")
+        hint = spirit.word_hint("bring peace to the household", match)
+        assert hint == {"verdict": "match", "confidence": 0.2727,
+                        "shared_keywords": ["bring", "household", "peace"]}
+        # A confident theme that shares nothing: no match.
+        other = spirit.classify(
+            "DECLARE contract AS 1\nDECLARE manifest AS 2")
+        hint = spirit.word_hint("bring peace to the household", other)
+        assert hint["verdict"] == "no match"
+        assert hint["confidence"] == 0.25
+        assert hint["shared_keywords"] == []
+        # A thin theme: not enough to judge, however many words it shares.
+        thin = spirit.classify("peace upon this house")
+        hint = spirit.word_hint("bring peace to the household", thin)
+        assert hint["verdict"] == "not enough to judge"
+        assert hint["confidence"] == 0.0909
+        # Silence: nothing to judge at all.
+        silent = spirit.classify("xqzwk blarg zzzfnord")
+        hint = spirit.word_hint("bring peace to the household", silent)
+        assert hint == {"verdict": "not enough to judge", "confidence": 0.0,
+                        "shared_keywords": []}
+
+    def test_string_literals_are_stripped_before_matching(self):
+        from godcode.spirit import strip_string_literals
+
+        assert strip_string_literals('REVEAL("peace upon {name}")') == "REVEAL()"
+        assert strip_string_literals('REVEAL("a \\"quoted\\" word")') == "REVEAL()"
+        assert strip_string_literals("DECLARE x AS 5") == "DECLARE x AS 5"
+
+    def test_status_kept_when_clauses_hold(self, capsys):
+        # The checkable half: clauses that all hold keep the intent.
+        src = """\
+BEGIN CREATION
+  DECLARE INTENT "bring peace to the household" ON evening_blessing
+  DEFINE RITE evening_blessing()
+    REQUIRE 1 IS 1
+    REVEAL("peace upon this house")
+  END RITE
+  INVOKE evening_blessing()
+END CREATION
+"""
+        interp = _interp()
+        interp.run_source(src)
+        (check,) = interp.intent_checks
+        assert check["status"] == "kept"
+        assert check["aligned"] is True
+        assert check["hint"]["verdict"] == "not enough to judge"
+
+    def test_run_json_validates_against_the_new_schema(self, tmp_path, capsys):
+        import jsonschema
+
+        scroll = tmp_path / "aligned.god"
+        scroll.write_text(ALIGNED_SCROLL, encoding="utf-8")
+        try:
+            rc = cli.main(["run", "--json", str(scroll)])
+        except SystemExit as exc:
+            rc = exc.code
+        assert rc == 0
+        payload = json.loads(capsys.readouterr().out)
+        from godcode.tools import read_schema
+
+        text, error = read_schema("run")
+        assert error is None
+        schema = json.loads(text)
+        assert schema["$id"] == "https://getgodcode.com/schemas/2026-12/run.json"
+        jsonschema.Draft202012Validator(schema).validate(payload)

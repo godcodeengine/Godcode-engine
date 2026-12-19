@@ -402,7 +402,7 @@ Clauses are declarations, not steps. The parser gathers them into the rite's con
 
 A broken clause is a broken promise, and it is not counsel: the run fails with a `CONTRACT_ERROR` naming the rite, the clause as written, and the values it was weighed against. If the body itself raises, or the run ascends out of the rite, the exit clauses are weighed no further. A clause spoken outside a rite body, or nested inside a branch within one, is a parse error. `TRY`/`CATCH` at a call site may shelter a broken clause, as it shelters any runtime failure.
 
-Clauses are the checkable half of the promise that `DECLARE INTENT` speaks in prose (§16): the intent is discerned and drift is counseled, but a clause binds, and a rite that breaks one also has its invocation recorded as unaligned in the run's `intents` array. Every clause weighed leaves a record in the run report's `contracts` array: `{rite, kind, text, passed}`. The clause words are English in every tongue for now; their tongue equivalents are the founder's to vet and are not yet spoken. The law lives in the spec at SX-40 to SX-45.
+Clauses are the checkable half of the promise that `DECLARE INTENT` speaks in prose (§16): the intent is discerned as a word-based hint and drift is counseled, but a clause binds, and a rite that breaks one has its invocation recorded as broken in the run's `intents` array, while a rite whose clauses all hold is recorded as kept. A rite with no clauses is recorded as unverified: its words alone prove nothing. Every clause weighed leaves a record in the run report's `contracts` array: `{rite, kind, text, passed}`. The clause words are English in every tongue for now; their tongue equivalents are the founder's to vet and are not yet spoken. The law lives in the spec at SX-40 to SX-45.
 
 ## 10. Calling Things
 
@@ -613,8 +613,9 @@ The Spirit reads `god_code_training_dataset.csv` (code → intent → spiritual 
 intents of rites and discerns drift:
 
 - **`declare_intent(rite_name, text)`** — register a natural-language intent on a rite.
-- **`intents_aligned(declared_text, discerned)`** — `True` when the declared words and the discerned intent share keywords; the blessing check behind every rite invocation.
-- **`resolve_intent(text)`** — like `classify`, plus `aligned_with`: every declared intent the words align with, each naming the rite, the declaration, and the shared keywords.
+- **`intents_aligned(declared_text, discerned)`**. Deprecated, kept for one release. `True` only when the word hint is a "match": the discerned theme is confident enough to judge and shares a word with the declared intent. Use `word_hint(declared_text, discerned)` instead, which reports the verdict ("match", "no match", or "not enough to judge") with its confidence and shared keywords.
+- **`word_hint(declared_text, discerned)`**. The honest word match behind every rite invocation: the verdict, the confidence, and the shared keywords. Below a confidence of one quarter the verdict is "not enough to judge". A "match" is a hint, not proof.
+- **`resolve_intent(text)`**. Like `classify`, plus `aligned_with`: every declared intent the words share a keyword with, each naming the rite, the declaration, the shared keywords, and the hint verdict with its confidence. The name `aligned_with` is kept for one release; read it as a word hint, not as proof of alignment.
 - **`counsel(question)`** — two to three sentences of counsel naming the discerned intent, its confidence, and the next suggestion; the voice behind `CONSULT` (§27).
 
 ## 17. The Audit Log
@@ -845,13 +846,23 @@ END CREATION
 
 ```
 [INTENT] evening_blessing now carries the intent: "bring peace to the household" 🕊
-[INTENT] evening_blessing walks in its declared intent: "bring peace to the household" 🕊
+[INTENT] evening_blessing: not enough to judge from the words alone (8% word match). The declared intent stands unverified.
 peace upon this house
 ```
 
+The rite only prints the word "peace". Once its string literal is
+stripped, nothing is left but the bare `REVEAL()`, which the engine reads
+as a data-access theme at 8%, far below the quarter needed to judge. So
+the engine says so plainly instead of blessing the match. The intent
+stands unverified, because this rite carries no contract clauses. A rite
+whose clauses all hold would be recorded as kept.
+
 Every invocation is recorded in `intent_checks` (`{rite, declared,
-discerned, confidence, aligned}`), and `godcode run --json` carries them
-in an `intents` array so agents can audit alignment after the fact.
+discerned, confidence, status, hint, aligned}`), and `godcode run --json`
+carries them in an `intents` array so agents can audit each intent after
+the fact: its status (kept, broken, or unverified) and its word hint,
+never a bare claim of alignment. `aligned` is deprecated, kept for one
+release, and is true only when the status is kept.
 `godcode intent "words..."` resolves any words through the same engine.
 See `examples/intent_demo.god`.
 

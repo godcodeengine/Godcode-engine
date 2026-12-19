@@ -71,8 +71,12 @@ godcode ledger verify     # verify the covenant chain
 - `CONSULT("question")` asks the local Spirit oracle; answers in 2-3
   sentences, works in the sandbox, never fails the run.
 - `DECLARE INTENT "words..." ON rite_name` names a rite's purpose; at
-  invocation the Spirit checks alignment and counsels gently on drift.
-  Drift can never fail a run.
+  invocation the Spirit reports the word match honestly: string literals
+  are stripped first, so a word merely printed does not count, and below
+  a confidence of one quarter the report says "not enough to judge". The
+  match is a hint, not proof. Only the rite's contract clauses can keep
+  or break its intent, and the run report says which: kept, broken, or
+  unverified. Drift is counseled gently and can never fail a run.
 - Contract clauses are the checkable half of that promise. Inside a rite
   body, `REQUIRE expr` is weighed at entry (parameters bound, body not
   yet run), `ENSURE expr` at exit (the body's declared names still in
@@ -183,8 +187,10 @@ godcode permissions scroll.god   # read a scroll's permission manifest (runs not
 
 `run --json` reports now carry an `intents` array: one entry per invoked
 rite carrying a `DECLARE INTENT`, with `declared`, `discerned`,
-`confidence`, and `aligned`. Declare the intent of generated rites and
-check `intents` for drift after each run. They also carry a
+`confidence`, `status` (kept, broken, or unverified), and `hint` (the
+word match with its verdict). Declare the intent of generated rites and
+check `intents` after each run: a word match is a hint, never proof, and
+`aligned` is deprecated, kept for one release. They also carry a
 `permissions` block: the run's permission manifest.
 
 ## Permission manifests

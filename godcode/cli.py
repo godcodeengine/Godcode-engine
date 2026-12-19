@@ -1106,15 +1106,17 @@ def cmd_intent(args: argparse.Namespace) -> int:
         return 0
     pct = round(result["confidence"] * 100)
     print(f"[INTENT] The Spirit discerns: '{result['intent']}' "
-          f"({pct}% certainty).")
+          f"({pct}% word match). This is a hint, not proof.")
     print(f"Spiritual intent: {result['spiritual_intent']}")
     print(f"Counsel: {result['suggestion']}")
     aligned = result.get("aligned_with") or []
     if aligned:
         for entry in aligned:
-            print(f"Aligned with: {entry['rite']} (\"{entry['declared']}\")")
+            print(f"Word hint: {entry['rite']} (\"{entry['declared']}\") "
+                  f"shares {', '.join(entry['shared_keywords'])}; "
+                  f"verdict: {entry['verdict']}.")
     else:
-        print("Aligned with no declared intent.")
+        print("Word hint: no declared intent shares a word with this.")
     return 0
 # --- end v4.0: intent command ---
 

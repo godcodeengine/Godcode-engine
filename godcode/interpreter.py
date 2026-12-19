@@ -506,37 +506,58 @@ class Interpreter:
         self._log(f"INTENT DECLARE :: {stmt.rite}")
 
     def _discern_intent(self, rite: RiteFunction, declared: str) -> None:
-        """Discern a rite's actual intent and counsel on divergence.
+        """Discern a rite's actual intent and report the word match honestly.
 
-        Classifies the rite's own words with the Spirit Engine and
-        compares against the declared intent. A gentle [INTENT] notice
-        when they align, a [WARNING] when they drift. The run is never
-        failed over divergence: the Spirit counsels, it does not condemn.
+        The rite's words are classified with the Spirit Engine after its
+        string literals are stripped, so a word merely printed does not
+        count as a word lived by. The match is reported as a hint with
+        its confidence, never as proof: the record's status stays
+        "unverified" until the rite's contract clauses are weighed. A
+        clause that breaks marks the status "broken"; clauses that all
+        hold mark it "kept". The run is never failed over the hint:
+        the Spirit counsels, it does not condemn.
         """
         from godcode.cli import CanonicalFormatter  # lazy: cli imports us lazily
+        from godcode.spirit import strip_string_literals
 
         body_text = CanonicalFormatter().format(Program(statements=rite.body))
-        discerned = self.spirit.classify(body_text)
-        aligned = self.spirit.intents_aligned(declared, discerned)
+        discerned = self.spirit.classify(strip_string_literals(body_text))
+        hint = self.spirit.word_hint(declared, discerned)
         self.intent_checks.append(
             {
                 "rite": rite.name,
                 "declared": declared,
                 "discerned": discerned["intent"],
                 "confidence": discerned["confidence"],
-                "aligned": aligned,
+                "status": "unverified",
+                "hint": hint,
+                # Deprecated, kept for one release: true only when the
+                # intent is kept by its contract clauses. Read status
+                # and hint instead.
+                "aligned": False,
             }
         )
-        if aligned:
-            print(f'[INTENT] {rite.name} walks in its declared intent: "{declared}" 🕊')
-        else:
+        pct = round(hint["confidence"] * 100)
+        if hint["verdict"] == "match":
+            print(
+                f"[INTENT] {rite.name}: the words hint at the declared "
+                f"intent ({pct}% word match). This is a hint, not proof. "
+                "The intent stands unverified until its clauses are weighed."
+            )
+        elif hint["verdict"] == "no match":
             print(
                 f'[WARNING] {rite.name} drifts from its declared intent. '
                 f'Declared: "{declared}". '
                 f'Discerned: "{discerned["intent"]}". '
                 "The Spirit counsels; it does not condemn."
             )
-        self._log(f"INTENT CHECK :: {rite.name} aligned={aligned}")
+        else:
+            print(
+                f"[INTENT] {rite.name}: not enough to judge from the "
+                f"words alone ({pct}% word match). "
+                "The declared intent stands unverified."
+            )
+        self._log(f"INTENT CHECK :: {rite.name} status=unverified hint={hint['verdict']}")
 
     def _exec_for(self, stmt: ForLoop, env: Environment) -> None:
         line = getattr(stmt, "line", None)
@@ -1071,9 +1092,10 @@ class Interpreter:
                 }
             )
             if not passed:
-                # A rite that broke its sworn clause does not walk in its
+                # A rite that broke its sworn clause does not keep its
                 # declared intent either: mark this invocation's record.
                 if intent_index is not None:
+                    self.intent_checks[intent_index]["status"] = "broken"
                     self.intent_checks[intent_index]["aligned"] = False
                 err = ContractError(
                     self._contract_message(rite, clause, env, at_entry=at_entry),
@@ -1089,6 +1111,14 @@ class Interpreter:
                 err.call_trace = self.call_trace()
                 err.contracts = list(self.contract_checks)
                 raise err
+        # Every clause weighed at this threshold held. At the exit
+        # threshold every clause of the rite has now been weighed at
+        # its own door, so an intent carried here is kept by its
+        # clauses, not merely hinted at by its words. A rite with no
+        # clauses stays "unverified": its words alone prove nothing.
+        if not at_entry and intent_index is not None and rite.contract:
+            self.intent_checks[intent_index]["status"] = "kept"
+            self.intent_checks[intent_index]["aligned"] = True
 
     @staticmethod
     def _clause_text(clause) -> str:
