@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="180" viewBox="0 0 480 180" role="img" aria-label="Divine Coder Badge, God Code">
+  <rect x="4" y="4" width="472" height="172" rx="18" fill="#1C1A17" stroke="#D9B25F" stroke-width="3"/>
+  <rect x="12" y="12" width="456" height="156" rx="13" fill="none" stroke="#8A6D1F" stroke-width="1"/>
+  <g fill="#D9B25F">
+    <path d="M240 26 L245 36 L255 41 L245 46 L240 56 L235 46 L225 41 L235 36 Z"/>
+  </g>
+  <text x="240" y="104" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="42" letter-spacing="6" fill="#D9B25F">DIVINE CODER</text>
+  <line x1="120" y1="124" x2="360" y2="124" stroke="#8A6D1F" stroke-width="1"/>
+  <text x="240" y="154" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="20" letter-spacing="10" fill="#F4F1EA">GOD CODE</text>
+</svg>

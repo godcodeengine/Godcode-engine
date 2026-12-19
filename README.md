@@ -117,6 +117,18 @@ Write God Code in VS Code with the extension in `editors/vscode`: syntax highlig
 
 Whether you write code or not, there is a place for you here. Come build with us.
 
+## Our builders
+
+![Divine Coder Badge](.github/assets/divine-coder-badge.svg)
+
+God Code is built by people, and every contributor is named here with gratitude. Our outside builders so far:
+
+- **Emmanuel Adams** put the real engine in the playground and helped grow the tongues.
+- **Atharv Gachchi**, the first outside builder, gave the language a new word: REPEAT.
+- **Koketso Pelo (KK)** verifies every change before it merges.
+
+Every contributor receives the Divine Coder Badge above and a shoutout here. The full list, with every builder and reviewer, lives in [CONTRIBUTORS.md](./CONTRIBUTORS.md).
+
 ## Credits
 
 **Created by:** Alakanani Itireleng, Visionary Founder, Architect of God Code, Builder of worlds with intention and spirit
