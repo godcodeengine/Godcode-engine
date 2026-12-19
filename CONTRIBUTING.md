@@ -8,22 +8,24 @@ Before you build, read [GOVERNANCE.md](./GOVERNANCE.md): it says who keeps God C
 
 ---
 
-## 🎃 Hacktoberfest
+## 🌱 First contributions
 
-October is Hacktoberfest, and God Code is taking part. Builders around the world spend this month making their first open source contributions, and our door is open.
+God Code took part in Hacktoberfest 2026, and the door stays open all year. Builders around the world make their first open source contributions here, in any month, and our door is open.
 
-- Look for issues labelled `hacktoberfest` and `good first issue`.
+- Look for issues labelled `good first issue`.
 - Comment on an issue to claim it, so two builders do not start the same work.
-- Open your pull request any time in October. Every pull request gets a kind, prompt review, and merged work carries the `hacktoberfest-accepted` label.
+- Open your pull request any time. Every pull request gets a kind review, and merged work is credited by name.
 - New to all of this? The Discord is the warmest place to ask questions: https://discord.gg/894FEJhWfZ
 
 ---
 
 ## 🏅 Contributor Recognition
 
+![Divine Coder Badge](.github/assets/divine-coder-badge.svg)
+
 Every contributor to God Code receives:
 
-- The official **Divine Coder Badge**
+- The official **Divine Coder Badge**, shown above
 - Shoutouts in the project README
 - An eternal mark on the scroll of spiritual computation
 
@@ -66,7 +68,7 @@ Every contributor to God Code receives:
 
 ## Contribution Ideas
 
-- 🌱 Ready for a first creation? Look for issues labelled [`good first issue`](https://github.com/godcodeengine/Godcode-engine/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) and [`hacktoberfest`](https://github.com/godcodeengine/Godcode-engine/issues?q=is%3Aissue+is%3Aopen+label%3Ahacktoberfest), and comment to claim one before you begin.
+- 🌱 Ready for a first creation? Look for issues labelled [`good first issue`](https://github.com/godcodeengine/Godcode-engine/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22), and comment to claim one before you begin.
 - 🌱 See [ISSUES.md](./ISSUES.md) for the roadmap and its original ideas. Check the live issue labels before choosing a task; some of those seeds have already grown into the language.
 - 📜 Add a new scroll to `godcode/scrolls/` — written in God Code, tested, and documented in `docs/LANGUAGE_REFERENCE.md` §14
 - 💠 Add an example to `examples/`. Every creation must be valid and runnable via `godcode run`

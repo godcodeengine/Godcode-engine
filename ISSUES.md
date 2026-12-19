@@ -23,17 +23,17 @@ Every executed statement is timestamped to `logs/godcode.log` (`[ts] line :: Kin
 
 **Labels**: `frontend`, `demo`, `project-help`
 
+### ~~6. `ELSE IF` chains~~ ✅ DONE
+Flatten nested decisions: `IF … THEN … ELSE IF … THEN … ELSE … ENDIF`. Merged on main.
+
+### ~~7. String interpolation~~ ✅ DONE
+`"grace upon {name}"` breathes values directly into strings. Merged on main.
+
 ---
 
 ## 🌱 Ideas — the road ahead
 
-### 6. `ELSE IF` chains
-Flatten nested decisions: `IF … THEN … ELSE IF … THEN … ELSE … ENDIF`.
-**Labels**: `feature`, `logic`
-
-### 7. String interpolation
-`"grace upon {name}"` — breathe values directly into strings.
-**Labels**: `feature`, `expression`
+Items 6 and 7, `ELSE IF` chains and string interpolation, are done and listed under Fulfilled above.
 
 ### 8. Dictionaries (tables of testimony)
 `DECLARE record AS {name: "seeker", seals: 7}` with `record["seals"]` access.
