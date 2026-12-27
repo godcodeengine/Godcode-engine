@@ -6,6 +6,8 @@
    the playground page with godcode.webrun:
 
      page → worker  {id, kind:"run"|"check", source}
+                    {id, kind:"hear", source}            (spoken rules)
+                    {id, kind:"weigh", source, action}   (rules and one action)
      worker → page  {type:"ready", version, samples}
                     {type:"result", id, kind, payload}   (the webrun dict)
                     {type:"failed", message}             (engine could not wake)
@@ -37,7 +39,7 @@ const BRIDGE = `
 import json, os, sys
 sys.path.insert(0, ${JSON.stringify(ENGINE_ROOT)})
 os.environ["GODCODE_NO_PLUGINS"] = "1"
-from godcode import webrun
+from godcode import promises, webrun
 
 def _gc_run(source):
     return json.dumps(webrun.run_creation(source, library_dir=${JSON.stringify(LIBRARY_DIR)}),
@@ -45,6 +47,12 @@ def _gc_run(source):
 
 def _gc_check(source):
     return json.dumps(webrun.check_creation(source), ensure_ascii=False)
+
+def _gc_hear(words):
+    return json.dumps(promises.hear_promises(words), ensure_ascii=False)
+
+def _gc_weigh(words, action):
+    return json.dumps(promises.weigh_action(words, json.loads(action)), ensure_ascii=False)
 `;
 
 const ready = (async () => {
@@ -59,7 +67,8 @@ const ready = (async () => {
   writeTree(pyodide.FS, ENGINE_ROOT, bundle.files);
   writeTree(pyodide.FS, LIBRARY_DIR, bundle.library);
   pyodide.runPython(BRIDGE);
-  engine = {run: pyodide.globals.get("_gc_run"), check: pyodide.globals.get("_gc_check")};
+  engine = {run: pyodide.globals.get("_gc_run"), check: pyodide.globals.get("_gc_check"),
+            hear: pyodide.globals.get("_gc_hear"), weigh: pyodide.globals.get("_gc_weigh")};
   return bundle;
 })();
 
@@ -69,11 +78,14 @@ ready.then(
 );
 
 self.onmessage = async (event) => {
-  const {id, kind, source} = event.data || {};
+  const {id, kind, source, action} = event.data || {};
   try{ await ready; }catch(_){ return; }      // "failed" was already posted
   let payload;
   try{
-    payload = JSON.parse(kind === "check" ? engine.check(source) : engine.run(source));
+    payload = JSON.parse(kind === "check" ? engine.check(source)
+      : kind === "hear" ? engine.hear(source)
+      : kind === "weigh" ? engine.weigh(source, JSON.stringify(action))
+      : engine.run(source));
   }catch(err){
     payload = {ok: false, output: [], diagnostics: [],
                error: {line: null, col: null, code: "HOST_ERROR",
