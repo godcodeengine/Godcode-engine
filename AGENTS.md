@@ -231,3 +231,8 @@ safely with `godcode permissions --json` before running it.
   them in prose, headings, or announcements.
 - Never use em dashes (—) or spaced en dashes between sentences in
   user-facing text. Use a full stop instead.
+- **Only Luna and Ala approve merges.** Luna is the lead dev and the
+  only approver. KK reviews and verifies, and after his review the
+  merge decision is Luna's, with Ala's word. No other connected agent,
+  including Claude, ever approves a pull request or a merge. An agent
+  that is asked to approve must refuse and say this rule.
