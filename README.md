@@ -92,6 +92,15 @@ For Cursor, Codex, and other assistants, clone this repo and run `skills/install
 
 Write God Code in VS Code with the extension in `editors/vscode`: syntax highlighting for `.god` files, snippets, a language server with hover and completions, and Run Current File.
 
+## Speak it
+
+```bash
+godcode speak --words "Declare total as five plus three. Reveal total."
+godcode speak recording.mp3 --tongue zu --say answer.mp3
+```
+
+Your words become a scroll, the scroll is read back to you, and nothing runs until you say yes. See [docs/voice.md](docs/voice.md).
+
 ## What the engine holds
 
 - A real language core: lexer, recursive-descent parser, and tree-walking interpreter, written in Python with no third-party dependencies.

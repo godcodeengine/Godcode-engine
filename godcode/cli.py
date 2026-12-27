@@ -1148,6 +1148,13 @@ def cmd_promise(args: argparse.Namespace) -> int:
     return _cmd_promise(args)
 # --- end promises ---
 
+# --- voice: `godcode speak` ---
+def cmd_speak(args: argparse.Namespace) -> int:
+    from godcode.voice import cmd_speak as _cmd_speak
+
+    return _cmd_speak(args)
+# --- end voice ---
+
 
 # --- v5.0: interactive debugger ---
 def cmd_debug(args: argparse.Namespace) -> int:
@@ -1368,6 +1375,30 @@ def build_parser() -> argparse.ArgumentParser:
                            help="Emit one JSON report on stdout")
     p_promise.set_defaults(func=cmd_promise)
     # --- end promises ---
+
+    # --- voice: `godcode speak` ---
+    p_speak = sub.add_parser(
+        "speak", help="Speak a scroll into being, hear it read back, then run it")
+    p_speak.add_argument("audio", nargs="?",
+                         help="A recording (sent to ElevenLabs to be heard)")
+    p_speak.add_argument("--words", help="Shape these words instead of a recording (offline)")
+    p_speak.add_argument("--tongue", default="en", metavar="CODE",
+                         help="The tongue spoken: en, tn, zu, ig, pg (default: en)")
+    p_speak.add_argument("--hear-as", metavar="LANG",
+                         help="Language code hint for the ear (e.g. nso)")
+    p_speak.add_argument("--hear-model", default="scribe_v2", metavar="ID",
+                         help="ElevenLabs speech to text model (default: scribe_v2)")
+    p_speak.add_argument("--out", metavar="FILE", help="Save the shaped scroll here")
+    p_speak.add_argument("--run", action="store_true",
+                         help="Run without asking (always sandboxed)")
+    p_speak.add_argument("--say", metavar="MP3",
+                         help="After a run, speak the answer into this file")
+    p_speak.add_argument("--voice", metavar="ID",
+                         help="ElevenLabs voice id (default: ELEVENLABS_VOICE_ID)")
+    p_speak.add_argument("--json", action="store_true",
+                         help="Emit one JSON report on stdout")
+    p_speak.set_defaults(func=cmd_speak)
+    # --- end voice ---
 
     # --- v3: lsp commands ---
     p_lsp = sub.add_parser("lsp",
