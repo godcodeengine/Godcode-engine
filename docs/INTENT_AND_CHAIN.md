@@ -21,9 +21,17 @@ END RITE
 INVOKE evening_blessing()
 ```
 
-When a rite is invoked, the Spirit discerns whether the rite's words still walk in its declared intent. Alignment is blessed with an `[INTENT]` notice. Drift is met with a gentle `[WARNING]`. Never an error. The Spirit counsels; it does not condemn.
+When a rite is invoked, the Spirit discerns what its words hint at and
+reports the match honestly. The words a rite merely prints inside a
+string do not count: string literals are stripped before matching, and
+below a confidence of one quarter the report says "not enough to judge"
+instead of giving a verdict. A word match is a hint, not proof. Only the
+rite's contract clauses can keep or break its declared intent, and the
+run report says which: kept, broken, or unverified. Drift is met with a
+gentle `[WARNING]`. Never an error. The Spirit counsels; it does not
+condemn.
 
-The engine exposes the same discernment to Python and to agents: `resolve_intent(text)` names the intent behind any words and lists every declared intent they align with, so a system can ask "does this action serve what I said I wanted?" before it acts.
+The engine exposes the same discernment to Python and to agents: `resolve_intent(text)` names the intent behind any words and lists every declared intent they share words with, each with its hint verdict and confidence, so a system can ask "does this action serve what I said I wanted?" before it acts. A shared word is a hint, not an answer.
 
 See `examples/intent_demo.god` and §25 of the [Language Reference](LANGUAGE_REFERENCE.md).
 
@@ -59,7 +67,7 @@ This is where agents stop being *users* of God Code and start being *citizens* o
 - **`godcode tools [--json]`** — six MCP-compatible tool schemas: `check`, `run`, `consult`, `intent`, `anchor_verify`, `ledger_verify`. Paste them into any agent framework that speaks the Model Context Protocol.
 - **`godcode bridge`** — a JSON-RPC 2.0 server over stdio exposing those tools, so an agent host can call God Code the way it calls any other tool.
 - **`godcode intent "words..."`** — resolve the intent behind any words, with or without `--json`.
-- **`godcode run --json`** — run reports now carry an `intents` array recording every rite's declared intent, the discerned intent, the confidence, and whether they aligned.
+- **`godcode run --json`.** Run reports now carry an `intents` array: one entry per invoked rite carrying a `DECLARE INTENT`, with its declared intent, the discerned intent, the confidence, its status (kept, broken, or unverified), and the word hint with its verdict. The word match is a hint, not verification.
 
 The agent workflow stands: generate → `check --json` → fix → `run --sandbox --json`. It now gains a new first question: *declare the intent, and let the Spirit watch over it.*
 

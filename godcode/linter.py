@@ -261,6 +261,13 @@ class _Linter:
         self._declare(scope, node.name, _DECLARE, node.line, node.col,
                       value=node.value)
 
+    def _stmt_Assign(self, node, scope: _Scope) -> None:
+        # RESHAPE reshapes a name that must already exist somewhere outward:
+        # it is a reference (so an unknown name is caught), never a new
+        # declaration (so it never shadows).
+        self._walk_expr(node.value, scope)
+        self._ref(scope, node.name, node.line, node.col)
+
     def _expr_mentions(self, expr, name: str) -> bool:
         """True when the expression reads the given name anywhere inside."""
         if expr is None or isinstance(expr, str):

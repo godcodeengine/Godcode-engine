@@ -110,7 +110,7 @@ The braces may hold any expression: names, arithmetic, comparisons, builtin rite
 
 - `DECLARE` **always defines in the current scope.** There is no rebinding of outer scopes. Declaring a name that exists outside creates (or updates) it in the current scope instead.
 - A `WHILE` body runs in the **enclosing scope** (no new scope), so `DECLARE count AS count - 1` inside a `WHILE` loop updates the very name the loop's condition watches.
-- A `FOR` body runs in **one child scope** that lasts for the whole loop, holding the loop variable. `DECLARE` inside a `FOR` body shadows the outer scope and does not touch it, so accumulation in `FOR` loops does not work the way it does in `WHILE` loops.
+- A `FOR` body runs in **one child scope** that lasts for the whole loop, holding the loop variable. `DECLARE` inside a `FOR` body shadows the outer scope and does not touch it. To change an outer name from inside a loop or a rite, use `RESHAPE name AS value` (below): it reshapes the name where it lives.
 - An `IF`/`ELSE` body runs in the enclosing scope. There is no new scope.
 - A rite call runs in a **child scope of the rite's definition site** (a closure): rites remember where they were born.
 - `REFLECT` prints every name visible in the current scope (`name = value`, one per line).
@@ -126,6 +126,19 @@ DECLARE pi AS 3.14159
 DECLARE prophets AS :Isaiah, :Elijah, :Jeremiah   # a list of three symbols
 DECLARE pair AS [1, "two"]
 ```
+
+### `RESHAPE name AS value`
+Reshapes a name that **already exists**, in the scope that holds it. Where `DECLARE` always binds in the current scope, `RESHAPE` walks outward to find the name, so it is the way to accumulate inside a `FOR` loop or to change an outer name from a rite:
+
+```godcode
+DECLARE total AS 0
+FOR price IN [12, 30, 8]
+  RESHAPE total AS total + price
+ENDFOR
+REVEAL(total)        # 50
+```
+
+`RESHAPE` on a name that was never declared is an error (*"There is no 'total' to reshape."*), and the linter flags it before the run (GC002). `RESHAPE` is a soft word, so a vessel may still be named `reshape`.
 
 ### `BREATHE LIFE INTO name`
 Breathes life into something bound — today, a contract. The name must already exist.
@@ -272,7 +285,21 @@ ELSE
 ENDIF
 ```
 
-`IF`s nest freely, and an `ELSE` always belongs to the nearest `IF`:
+**ELSE IF** builds a ladder of choices that closes with one `ENDIF`. The first branch whose condition holds runs, and the rest are passed over:
+
+```godcode
+IF score >= 80 THEN
+  REVEAL("distinction")
+ELSE IF score >= 60 THEN
+  REVEAL("merit")
+ELSE IF score >= 50 THEN
+  REVEAL("pass")
+ELSE
+  REVEAL("try again")
+ENDIF
+```
+
+`IF`s also nest freely, and an `ELSE` always belongs to the nearest `IF`:
 
 ```godcode
 IF n % 35 IS 0 THEN
@@ -375,7 +402,7 @@ Clauses are declarations, not steps. The parser gathers them into the rite's con
 
 A broken clause is a broken promise, and it is not counsel: the run fails with a `CONTRACT_ERROR` naming the rite, the clause as written, and the values it was weighed against. If the body itself raises, or the run ascends out of the rite, the exit clauses are weighed no further. A clause spoken outside a rite body, or nested inside a branch within one, is a parse error. `TRY`/`CATCH` at a call site may shelter a broken clause, as it shelters any runtime failure.
 
-Clauses are the checkable half of the promise that `DECLARE INTENT` speaks in prose (§16): the intent is discerned and drift is counseled, but a clause binds, and a rite that breaks one also has its invocation recorded as unaligned in the run's `intents` array. Every clause weighed leaves a record in the run report's `contracts` array: `{rite, kind, text, passed}`. The clause words are English in every tongue for now; their tongue equivalents are the founder's to vet and are not yet spoken. The law lives in the spec at SX-40 to SX-45.
+Clauses are the checkable half of the promise that `DECLARE INTENT` speaks in prose (§16): the intent is discerned as a word-based hint and drift is counseled, but a clause binds, and a rite that breaks one has its invocation recorded as broken in the run's `intents` array, while a rite whose clauses all hold is recorded as kept. A rite with no clauses is recorded as unverified: its words alone prove nothing. Every clause weighed leaves a record in the run report's `contracts` array: `{rite, kind, text, passed}`. The clause words are English in every tongue for now; their tongue equivalents are the founder's to vet and are not yet spoken. The law lives in the spec at SX-40 to SX-45.
 
 ## 10. Calling Things
 
@@ -586,8 +613,9 @@ The Spirit reads `god_code_training_dataset.csv` (code → intent → spiritual 
 intents of rites and discerns drift:
 
 - **`declare_intent(rite_name, text)`** — register a natural-language intent on a rite.
-- **`intents_aligned(declared_text, discerned)`** — `True` when the declared words and the discerned intent share keywords; the blessing check behind every rite invocation.
-- **`resolve_intent(text)`** — like `classify`, plus `aligned_with`: every declared intent the words align with, each naming the rite, the declaration, and the shared keywords.
+- **`intents_aligned(declared_text, discerned)`**. Deprecated, kept for one release. `True` only when the word hint is a "match": the discerned theme is confident enough to judge and shares a word with the declared intent. Use `word_hint(declared_text, discerned)` instead, which reports the verdict ("match", "no match", or "not enough to judge") with its confidence and shared keywords.
+- **`word_hint(declared_text, discerned)`**. The honest word match behind every rite invocation: the verdict, the confidence, and the shared keywords. Below a confidence of one quarter the verdict is "not enough to judge". A "match" is a hint, not proof.
+- **`resolve_intent(text)`**. Like `classify`, plus `aligned_with`: every declared intent the words share a keyword with, each naming the rite, the declaration, the shared keywords, and the hint verdict with its confidence. The name `aligned_with` is kept for one release; read it as a word hint, not as proof of alignment.
 - **`counsel(question)`** — two to three sentences of counsel naming the discerned intent, its confidence, and the next suggestion; the voice behind `CONSULT` (§27).
 
 ## 17. The Audit Log
@@ -818,13 +846,23 @@ END CREATION
 
 ```
 [INTENT] evening_blessing now carries the intent: "bring peace to the household" 🕊
-[INTENT] evening_blessing walks in its declared intent: "bring peace to the household" 🕊
+[INTENT] evening_blessing: not enough to judge from the words alone (8% word match). The declared intent stands unverified.
 peace upon this house
 ```
 
+The rite only prints the word "peace". Once its string literal is
+stripped, nothing is left but the bare `REVEAL()`, which the engine reads
+as a data-access theme at 8%, far below the quarter needed to judge. So
+the engine says so plainly instead of blessing the match. The intent
+stands unverified, because this rite carries no contract clauses. A rite
+whose clauses all hold would be recorded as kept.
+
 Every invocation is recorded in `intent_checks` (`{rite, declared,
-discerned, confidence, aligned}`), and `godcode run --json` carries them
-in an `intents` array so agents can audit alignment after the fact.
+discerned, confidence, status, hint, aligned}`), and `godcode run --json`
+carries them in an `intents` array so agents can audit each intent after
+the fact: its status (kept, broken, or unverified) and its word hint,
+never a bare claim of alignment. `aligned` is deprecated, kept for one
+release, and is true only when the status is kept.
 `godcode intent "words..."` resolves any words through the same engine.
 See `examples/intent_demo.god`.
 

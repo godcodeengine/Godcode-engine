@@ -46,7 +46,7 @@ warm plain words, for humans.
 | Command | Schema |
 |---------|--------|
 | `check --json` | https://getgodcode.com/schemas/2026-10/check.json |
-| `run --sandbox --json` | https://getgodcode.com/schemas/2026-10/run.json |
+| `run --sandbox --json` | https://getgodcode.com/schemas/2026-12/run.json |
 | `explain --json` | https://getgodcode.com/schemas/2026-10/explain.json |
 | `ledger verify --json` | https://getgodcode.com/schemas/2026-10/ledger-verify.json |
 | `receipt record` | https://getgodcode.com/schemas/2026-11/receipt.json |

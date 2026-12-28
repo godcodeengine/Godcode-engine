@@ -216,6 +216,13 @@ class Parser:
             return A.Testify(expr=self._parse_expr(), line=t.line, col=t.col)
         if tt is TT.IF:
             return self._parse_if()
+        # RESHAPE name AS expr: a soft keyword (plain identifier by text), so
+        # a scroll that names a vessel `reshape` keeps working. Only
+        # RESHAPE followed by a name and then the word AS takes this path.
+        if (tt is TT.IDENT and str(t.value).upper() == "RESHAPE"
+                and self._peek_next().type is TT.IDENT
+                and self._peek_at(2).type is TT.AS):
+            return self._parse_reshape()
         if tt is TT.FOR:
             return self._parse_for()
         if tt is TT.WHILE:
@@ -242,6 +249,18 @@ class Parser:
             "a holy word (DECLARE, IF, FOR, REVEAL, ...)",
             line=t.line, col=t.col,
         )
+
+    def _peek_at(self, offset: int):
+        """The token *offset* places ahead (0 is the current token)."""
+        idx = min(self.pos + offset, len(self.tokens) - 1)
+        return self.tokens[idx]
+
+    def _parse_reshape(self) -> A.Assign:
+        s = self._advance()  # the word RESHAPE
+        name = self._expect(TT.IDENT, "a name to reshape").value
+        self._advance()  # the word AS
+        value = self._parse_expr()
+        return A.Assign(name=name, value=value, line=s.line, col=s.col)
 
     def _parse_named_single(self, tt: TokenType, node_cls):
         kw = self._expect(tt)
@@ -423,6 +442,21 @@ class Parser:
             if self._check(TT.ELSE):
                 self._advance()
                 has_else = True
+                if self._check(TT.IF):
+                    # ELSE IF: the chained IF shares this IF's single
+                    # ENDIF, so a ladder of choices closes only once.
+                    j = self._advance()
+                    chained = self._parse_if_body(j)
+                    chained.chained = True
+                    if self.tokens[self.pos - 1].type is not TT.ENDIF:
+                        # The chained branch was written inline
+                        # (ELSE IF c THEN decree): the ladder still
+                        # closes with the outer ENDIF.
+                        self._skip_newlines()
+                        self._expect(TT.ENDIF)
+                    return A.IfStmt(cond=cond, then_body=then_body,
+                                    else_body=[chained], has_else=True,
+                                    line=i.line, col=i.col)
                 self._skip_newlines()
                 else_body = self._parse_body(end={TT.ENDIF},
                                             missing="ENDIF", opening=i)

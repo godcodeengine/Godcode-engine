@@ -4,11 +4,15 @@ Small scrolls that show God Code doing ordinary work: reading files,
 parsing JSON, calling an API, and writing dated reports. Every one of them
 runs as-is. Just pick one.
 
-## The four examples
+## The examples
 
 - `examples/accountable_agent.god`. The accountable agent flagship demo: an agent given exactly one folder, `examples/accountable_agent_data`, and nothing else. It declares one read permission, fingerprints every file, and reports the count. Read its manifest first, then run it sandboxed with the one host grant. See `docs/accountable-agent.md`.
   `godcode permissions examples/accountable_agent.god`
   `godcode run --sandbox --allow-read examples/accountable_agent_data examples/accountable_agent.god`
+- `examples/covenant_contract.god`. The covenant contract flagship demo: a savings circle as one rite with a declared intent and REQUIRE, ENSURE and NEVER contract clauses, sealed on the covenant ledger only after the contract is kept. Check it, weigh every clause sandboxed, then run it plainly to write the seal. See `docs/covenant-contract.md`.
+  `godcode check --json examples/covenant_contract.god`
+  `godcode run --sandbox --json examples/covenant_contract.god`
+  `godcode run examples/covenant_contract.god`
 - `examples/file_reporter.god`. Walks a directory, lists every file it finds, and reveals a total. Shows off the file builtins (LIST_DIR, READ_FILE, FILE_EXISTS).
   `godcode run examples/file_reporter.god`
 - `examples/sales_summary.god`. Reads a JSON sales ledger from `examples/data/sales.json`, computes totals and averages, and writes a plain-text summary to `examples/data/sales_report.txt`. Shows off JSON parsing, WHILE loops, and file output.

@@ -9,6 +9,13 @@ God Code is a programming language that reads like scripture. Write real softwar
 
 > God Code is an open-source project of **Alistos Global**. The code is Apache 2.0 licensed and belongs to everyone. Alistos Global stewards the project, its name, and its direction.
 
+<p align="center">
+  <img src="site/images/elevenlabs-startup-grant-recipient.jpg" alt="ElevenLabs Startup Grant Recipient, awarded to GodCode" width="420">
+</p>
+
+<p align="center"><strong>God Code is an ElevenLabs Startup Grant Recipient.</strong><br>
+Read the announcement on <a href="https://getgodcode.com/blog/god-code-elevenlabs-grant.html">the God Code blog</a>.</p>
+
 ## See it
 
 A God Code program is called a scroll. This one declares its intent in plain words, then does the work:
@@ -28,7 +35,7 @@ BEGIN CREATION
 END CREATION
 ```
 
-Run it, and the engine reports back in machine-readable form: the three lines revealed, and an `intents` entry showing the declared intent, what the engine discerned ("Blessing of peace"), and `aligned: true`.
+Run it, and the engine reports back in machine-readable form: the three lines revealed, and an `intents` entry showing the declared intent, what the engine discerned, and an honest word hint. The rite only prints the word "peace", so once its string literals are stripped the words are too thin to judge, and the entry says "not enough to judge" with its confidence, its status `unverified`, and `aligned: false`. A word match is a hint, not proof: only contract clauses can keep or break a declared intent.
 
 ```
 peace upon this house
@@ -109,6 +116,18 @@ Write God Code in VS Code with the extension in `editors/vscode`: syntax highlig
 - Read [CONTRIBUTING.md](./CONTRIBUTING.md), [CONTRIBUTORS.md](./CONTRIBUTORS.md), and our [Code of Conduct](./CODE_OF_CONDUCT.md) before your first contribution. [GOVERNANCE.md](./GOVERNANCE.md) says who keeps God Code and who decides what enters it.
 
 Whether you write code or not, there is a place for you here. Come build with us.
+
+## Our builders
+
+![Divine Coder Badge](.github/assets/divine-coder-badge.svg)
+
+God Code is built by people, and every contributor is named here with gratitude. Our outside builders so far:
+
+- **Emmanuel Adams** put the real engine in the playground and helped grow the tongues.
+- **Atharv Gachchi**, the first outside builder, gave the language a new word: REPEAT.
+- **Koketso Pelo (KK)** verifies every change before it merges.
+
+Every contributor receives the Divine Coder Badge above and a shoutout here. The full list, with every builder and reviewer, lives in [CONTRIBUTORS.md](./CONTRIBUTORS.md).
 
 ## Credits
 

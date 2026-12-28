@@ -398,6 +398,7 @@ END CREATION
             interp.run_source(src)
         (check,) = interp.intent_checks
         assert check["rite"] == "evening_blessing"
+        assert check["status"] == "broken"
         assert check["aligned"] is False
 
     def test_intent_alone_still_never_fails_a_run(self):

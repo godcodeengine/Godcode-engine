@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import os
 import random
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Optional
@@ -24,6 +25,7 @@ from godcode.ast import (
     CallExpr,
     Continue,
     CreationBlock,
+    Assign,
     Declare,
     DeclareIntent,
     DeclarePermission,
@@ -58,6 +60,7 @@ from godcode.errors import (
     GodCodeError,
     GodRuntimeError,
     ReturnSignal,
+    RiteDepthError,
     SandboxViolation,
     with_suggestion,
 )
@@ -71,6 +74,16 @@ _WHILE_ITERATION_CAP = 100_000
 
 class Interpreter:
     """Walks the God Code AST and brings it to life."""
+
+    # How deep rites may call upon rites before the descent is stopped
+    # with a gentle error (instead of Python's RecursionError).
+    MAX_RITE_DEPTH = 1000
+    # Each rite call walks through roughly a dozen Python frames, so the
+    # host's default recursion limit (1000) would stop a scroll near 90
+    # calls deep. run() lifts the limit for its own duration. Python 3.11+
+    # keeps pure-Python calls off the C stack, so a high limit is safe
+    # there; 3.10 gets a more modest one.
+    _PY_RECURSION_LIMIT = 20000 if sys.version_info >= (3, 11) else 8000
 
     def __init__(
         self,
@@ -219,16 +232,29 @@ class Interpreter:
         self._bind_manifest_guard()
         # --- end permission manifests ---
         self._open_log()
+        saved_limit = sys.getrecursionlimit()
+        if saved_limit < self._PY_RECURSION_LIMIT:
+            sys.setrecursionlimit(self._PY_RECURSION_LIMIT)
         try:
             self._log(f"SESSION BEGIN {source_name} {self._now()}")
             try:
                 self._exec_block(self._statements_of(program), self.env)
+            except RecursionError:
+                # A backstop: expressions nested past the deep places
+                # (not rite calls, which MAX_RITE_DEPTH answers first).
+                raise RiteDepthError(
+                    "This creation reaches deeper than the engine can "
+                    "follow. Break the work into smaller rites or loops.",
+                    self.call_stack[-1]["line"] if self.call_stack else None,
+                ) from None
             except AscendSignal:
                 message = "🕊 Creation ascended in peace."
                 print(message)
                 self._log("ASCEND :: the creation ascended in peace")
             self._log(f"SESSION END {source_name}")
         finally:
+            if sys.getrecursionlimit() != saved_limit:
+                sys.setrecursionlimit(saved_limit)
             self._close_log()
 
     def run_source(self, source: str, source_name: str = "<creation>") -> None:
@@ -310,6 +336,13 @@ class Interpreter:
             self._exec_block(stmt.statements, env)
         elif isinstance(stmt, Declare):
             env.define(stmt.name, self._eval_expr(stmt.value, env))
+        elif isinstance(stmt, Assign):
+            value = self._eval_expr(stmt.value, env)
+            try:
+                env.set_existing(stmt.name, value)
+            except GodRuntimeError as err:
+                self._attach_line(err, stmt.line)
+                raise
         elif isinstance(stmt, DeclareIntent):
             self._exec_declare_intent(stmt)
         elif isinstance(stmt, DeclarePermission):
@@ -473,37 +506,58 @@ class Interpreter:
         self._log(f"INTENT DECLARE :: {stmt.rite}")
 
     def _discern_intent(self, rite: RiteFunction, declared: str) -> None:
-        """Discern a rite's actual intent and counsel on divergence.
+        """Discern a rite's actual intent and report the word match honestly.
 
-        Classifies the rite's own words with the Spirit Engine and
-        compares against the declared intent. A gentle [INTENT] notice
-        when they align, a [WARNING] when they drift. The run is never
-        failed over divergence: the Spirit counsels, it does not condemn.
+        The rite's words are classified with the Spirit Engine after its
+        string literals are stripped, so a word merely printed does not
+        count as a word lived by. The match is reported as a hint with
+        its confidence, never as proof: the record's status stays
+        "unverified" until the rite's contract clauses are weighed. A
+        clause that breaks marks the status "broken"; clauses that all
+        hold mark it "kept". The run is never failed over the hint:
+        the Spirit counsels, it does not condemn.
         """
         from godcode.cli import CanonicalFormatter  # lazy: cli imports us lazily
+        from godcode.spirit import strip_string_literals
 
         body_text = CanonicalFormatter().format(Program(statements=rite.body))
-        discerned = self.spirit.classify(body_text)
-        aligned = self.spirit.intents_aligned(declared, discerned)
+        discerned = self.spirit.classify(strip_string_literals(body_text))
+        hint = self.spirit.word_hint(declared, discerned)
         self.intent_checks.append(
             {
                 "rite": rite.name,
                 "declared": declared,
                 "discerned": discerned["intent"],
                 "confidence": discerned["confidence"],
-                "aligned": aligned,
+                "status": "unverified",
+                "hint": hint,
+                # Deprecated, kept for one release: true only when the
+                # intent is kept by its contract clauses. Read status
+                # and hint instead.
+                "aligned": False,
             }
         )
-        if aligned:
-            print(f'[INTENT] {rite.name} walks in its declared intent: "{declared}" 🕊')
-        else:
+        pct = round(hint["confidence"] * 100)
+        if hint["verdict"] == "match":
+            print(
+                f"[INTENT] {rite.name}: the words hint at the declared "
+                f"intent ({pct}% word match). This is a hint, not proof. "
+                "The intent stands unverified until its clauses are weighed."
+            )
+        elif hint["verdict"] == "no match":
             print(
                 f'[WARNING] {rite.name} drifts from its declared intent. '
                 f'Declared: "{declared}". '
                 f'Discerned: "{discerned["intent"]}". '
                 "The Spirit counsels; it does not condemn."
             )
-        self._log(f"INTENT CHECK :: {rite.name} aligned={aligned}")
+        else:
+            print(
+                f"[INTENT] {rite.name}: not enough to judge from the "
+                f"words alone ({pct}% word match). "
+                "The declared intent stands unverified."
+            )
+        self._log(f"INTENT CHECK :: {rite.name} status=unverified hint={hint['verdict']}")
 
     def _exec_for(self, stmt: ForLoop, env: Environment) -> None:
         line = getattr(stmt, "line", None)
@@ -946,6 +1000,14 @@ class Interpreter:
                 f"but {got} {'was' if got == 1 else 'were'} brought.",
                 line,
             )
+        if len(self.call_stack) > self.MAX_RITE_DEPTH:
+            raise RiteDepthError(
+                f"Rite '{rite.name}' has called upon itself more than "
+                f"{self.MAX_RITE_DEPTH} times without returning. The descent "
+                "has no floor. Give the rite a way to stop (an IF that "
+                "RETURNs before calling again).",
+                line,
+            )
         # --- v4.0: intent layer — discern the rite's actual intent when it
         # carries a declared one. Never fails the run; counsel, don't punish.
         declared = self.intents.get(rite.name)
@@ -1030,9 +1092,10 @@ class Interpreter:
                 }
             )
             if not passed:
-                # A rite that broke its sworn clause does not walk in its
+                # A rite that broke its sworn clause does not keep its
                 # declared intent either: mark this invocation's record.
                 if intent_index is not None:
+                    self.intent_checks[intent_index]["status"] = "broken"
                     self.intent_checks[intent_index]["aligned"] = False
                 err = ContractError(
                     self._contract_message(rite, clause, env, at_entry=at_entry),
@@ -1048,6 +1111,14 @@ class Interpreter:
                 err.call_trace = self.call_trace()
                 err.contracts = list(self.contract_checks)
                 raise err
+        # Every clause weighed at this threshold held. At the exit
+        # threshold every clause of the rite has now been weighed at
+        # its own door, so an intent carried here is kept by its
+        # clauses, not merely hinted at by its words. A rite with no
+        # clauses stays "unverified": its words alone prove nothing.
+        if not at_entry and intent_index is not None and rite.contract:
+            self.intent_checks[intent_index]["status"] = "kept"
+            self.intent_checks[intent_index]["aligned"] = True
 
     @staticmethod
     def _clause_text(clause) -> str:
@@ -1338,6 +1409,15 @@ class Interpreter:
                 f"The known chains are: {known}.",
                 line,
             )
+        # --- permission manifests: ANCHOR persists a chain file, which is
+        # a write. Where a manifest binds and does not grant WRITE over
+        # the chain's file, the guard answers with an ephemeral in-memory
+        # chain instead, the same way the strict sandbox does, so the
+        # rite keeps its meaning and writes nothing it did not declare.
+        guard = getattr(self, "_sandbox_guard", None)
+        if guard is not None:
+            adapter = guard.anchor_adapter(self, chain_name, adapter, line)
+        # --- end permission manifests ---
         payload_hash = hashlib.sha256(
             self.stringify(value).encode("utf-8")
         ).hexdigest()
@@ -1465,7 +1545,7 @@ class Interpreter:
     def _summarize(stmt) -> str:
         name = getattr(stmt, "name", "")
         extra = ""
-        if isinstance(stmt, Declare):
+        if isinstance(stmt, (Declare, Assign)):
             extra = f" {stmt.name}"
         elif isinstance(stmt, DeclareIntent):
             extra = f" {stmt.rite}"

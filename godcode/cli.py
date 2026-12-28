@@ -494,10 +494,20 @@ class CanonicalFormatter:
     def _stmt_IfStmt(self, node) -> None:
         self._line(f"IF {self._expr(node.cond)} THEN")
         self._block(node.then_body)
+        # Walk an ELSE IF ladder, closing it with a single ENDIF.
+        while (len(node.else_body) == 1
+               and type(node.else_body[0]).__name__ == "IfStmt"
+               and getattr(node.else_body[0], "chained", False)):
+            node = node.else_body[0]
+            self._line(f"ELSE IF {self._expr(node.cond)} THEN")
+            self._block(node.then_body)
         if node.else_body:
             self._line("ELSE")
             self._block(node.else_body)
         self._line("ENDIF")
+
+    def _stmt_Assign(self, node) -> None:
+        self._line(f"RESHAPE {node.name} AS {self._expr(node.value)}")
 
     def _stmt_ForLoop(self, node) -> None:
         self._line(f"FOR {node.var} IN {self._expr(node.iterable)}")
@@ -1096,15 +1106,17 @@ def cmd_intent(args: argparse.Namespace) -> int:
         return 0
     pct = round(result["confidence"] * 100)
     print(f"[INTENT] The Spirit discerns: '{result['intent']}' "
-          f"({pct}% certainty).")
+          f"({pct}% word match). This is a hint, not proof.")
     print(f"Spiritual intent: {result['spiritual_intent']}")
     print(f"Counsel: {result['suggestion']}")
     aligned = result.get("aligned_with") or []
     if aligned:
         for entry in aligned:
-            print(f"Aligned with: {entry['rite']} (\"{entry['declared']}\")")
+            print(f"Word hint: {entry['rite']} (\"{entry['declared']}\") "
+                  f"shares {', '.join(entry['shared_keywords'])}; "
+                  f"verdict: {entry['verdict']}.")
     else:
-        print("Aligned with no declared intent.")
+        print("Word hint: no declared intent shares a word with this.")
     return 0
 # --- end v4.0: intent command ---
 
@@ -1127,6 +1139,14 @@ def cmd_mcp(args: argparse.Namespace) -> int:
 
     return _cmd_mcp(args)
 # --- end v4.0 ---
+
+
+# --- promises: `godcode promise` ---
+def cmd_promise(args: argparse.Namespace) -> int:
+    from godcode.promises import cmd_promise as _cmd_promise
+
+    return _cmd_promise(args)
+# --- end promises ---
 
 
 # --- v5.0: interactive debugger ---
@@ -1337,6 +1357,17 @@ def build_parser() -> argparse.ArgumentParser:
     # --- v3: scroll commands ---
     _add_scroll_commands(sub)
     # --- end v3: scroll commands ---
+
+    # --- promises: `godcode promise` ---
+    p_promise = sub.add_parser(
+        "promise", help="Turn spoken rules into promises an AI's actions are weighed by")
+    p_promise.add_argument("words", help='The rules, e.g. "Never spend more than 200."')
+    p_promise.add_argument("--weigh", metavar="JSON",
+                           help="Weigh one action against the rules (exit 0 allowed, 1 stopped)")
+    p_promise.add_argument("--json", action="store_true",
+                           help="Emit one JSON report on stdout")
+    p_promise.set_defaults(func=cmd_promise)
+    # --- end promises ---
 
     # --- v3: lsp commands ---
     p_lsp = sub.add_parser("lsp",

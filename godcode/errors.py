@@ -47,6 +47,15 @@ class GodRuntimeError(GodCodeError):
     """
 
 
+class RiteDepthError(GodRuntimeError):
+    """Rites called upon rites deeper than the engine allows.
+
+    Raised in place of Python's RecursionError, so a runaway rite ends
+    with a gentle message instead of a host traceback. The sandbox turns
+    it into a SandboxViolation (its recursion budget is spent).
+    """
+
+
 class ContractError(GodRuntimeError):
     """A rite broke one of its contract clauses (REQUIRE / ENSURE / NEVER).
 
@@ -155,13 +164,26 @@ def format_call_trace(trace: list[dict]) -> list[str]:
     """
     if not trace:
         return []
-    lines: list[str] = []
+    rendered: list[str] = []
     for frame in trace:
         rite = frame.get("rite", "<rite>")
         line = frame.get("line")
         if isinstance(line, int):
-            lines.append(f"Called by {rite} at line {line}")
+            rendered.append(f"Called by {rite} at line {line}")
         else:
-            lines.append(f"Called by {rite}")
+            rendered.append(f"Called by {rite}")
+    # A rite that calls upon itself many times would fill the screen with
+    # one line repeated. Show it three times, then say how many more.
+    lines: list[str] = []
+    i = 0
+    while i < len(rendered):
+        j = i
+        while j < len(rendered) and rendered[j] == rendered[i]:
+            j += 1
+        run = j - i
+        lines.extend(rendered[i:i + min(run, 3)])
+        if run > 3:
+            lines.append(f"  ... the same call, {run - 3} more times")
+        i = j
     lines.append("(most recent call last)")
     return lines

@@ -44,6 +44,20 @@ class Declare:
 
 
 @dataclass
+class Assign:
+    """RESHAPE name AS expr: reshape a name that already exists, where it lives.
+
+    Unlike DECLARE (which always binds in the current scope), RESHAPE walks
+    outward to the scope that holds the name, so accumulation works the
+    same inside FOR loops, IF bodies, and rites.
+    """
+    name: str
+    value: Expr
+    line: int = 1
+    col: int = 1
+
+
+@dataclass
 class DeclareIntent:
     """DECLARE INTENT "words..." ON rite_name -- the v4.0 intent layer."""
     text: str
@@ -133,6 +147,7 @@ class IfStmt:
     then_body: list = field(default_factory=list)
     else_body: list = field(default_factory=list)
     has_else: bool = False  # True when an ELSE keyword was actually written
+    chained: bool = False  # True when this IF was written as ELSE IF
     line: int = 1
     col: int = 1
 

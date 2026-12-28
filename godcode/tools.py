@@ -433,10 +433,12 @@ SCHEMA_DESCRIPTIONS = {
     "receipt": "the shape of a replayable receipt document",
 }
 
-# Each schema lives under the month its shape was frozen.
+# Each schema lives under the month its shape was frozen. The run shape
+# moved to 2026-12 when the intents entries stopped blessing a word
+# match and began reporting status and a word hint instead.
 SCHEMA_DATES = {
     "check": "2026-10",
-    "run": "2026-10",
+    "run": "2026-12",
     "explain": "2026-10",
     "ledger-verify": "2026-10",
     "receipt": "2026-11",
