@@ -1141,6 +1141,14 @@ def cmd_mcp(args: argparse.Namespace) -> int:
 # --- end v4.0 ---
 
 
+# --- promises: `godcode promise` ---
+def cmd_promise(args: argparse.Namespace) -> int:
+    from godcode.promises import cmd_promise as _cmd_promise
+
+    return _cmd_promise(args)
+# --- end promises ---
+
+
 # --- v5.0: interactive debugger ---
 def cmd_debug(args: argparse.Namespace) -> int:
     from godcode.debug_cli import cmd_debug as _cmd_debug
@@ -1349,6 +1357,17 @@ def build_parser() -> argparse.ArgumentParser:
     # --- v3: scroll commands ---
     _add_scroll_commands(sub)
     # --- end v3: scroll commands ---
+
+    # --- promises: `godcode promise` ---
+    p_promise = sub.add_parser(
+        "promise", help="Turn spoken rules into promises an AI's actions are weighed by")
+    p_promise.add_argument("words", help='The rules, e.g. "Never spend more than 200."')
+    p_promise.add_argument("--weigh", metavar="JSON",
+                           help="Weigh one action against the rules (exit 0 allowed, 1 stopped)")
+    p_promise.add_argument("--json", action="store_true",
+                           help="Emit one JSON report on stdout")
+    p_promise.set_defaults(func=cmd_promise)
+    # --- end promises ---
 
     # --- v3: lsp commands ---
     p_lsp = sub.add_parser("lsp",

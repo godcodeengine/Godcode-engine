@@ -123,6 +123,7 @@ The human CLI (run, check, fmt) prints the offending source line beneath the mes
 
 - Site: https://getgodcode.com
 - Playground (runs in the browser, nothing to install): https://getgodcode.com/playground
+- Promises (speak the rules an AI must keep, and see actions weighed): https://getgodcode.com/promise
 - Blog: https://getgodcode.com/blog
 - Repository: https://github.com/godcodeengine/Godcode-engine
 - Discord: https://discord.gg/894FEJhWfZ

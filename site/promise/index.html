@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Speak the Rules Your AI Must Keep &middot; God Code</title>
+<meta name="description" content="Say what an AI may do for you, in plain words. God Code turns your words into promises, and stops any action that breaks one.">
+<link rel="icon" type="image/png" href="../images/favicon.png">
+<link rel="stylesheet" href="../style.css?v=paper1">
+<style>
+.pr{max-width:780px;margin:0 auto;padding:0 20px 40px}
+.pr section{margin-top:40px}
+.pr h2{scroll-margin-top:110px;font-size:28px;margin:0 0 10px;line-height:1.2}
+.pr p{margin:0 0 14px}
+.pr textarea{width:100%;min-height:196px;font:inherit;font-size:20px;line-height:1.5;padding:16px;
+  color:var(--ink);background:var(--card);border:2px solid var(--bronze);border-radius:10px;resize:vertical}
+.pr button{font:inherit;font-weight:600;min-height:48px;padding:10px 22px;border-radius:6px;cursor:pointer;
+  border:1px solid var(--bronze);background:transparent;color:var(--bronze-deep)}
+.pr button.main{background:var(--bronze-deep);color:#F8F4E8}
+.pr button:disabled{opacity:.5;cursor:default}
+.pr :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.pr .row{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+.pr .soft{color:var(--ink-soft);font-size:15px}
+.pr ul{list-style:none;margin:0;padding:0}
+.pr li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-top:12px}
+.pr li b{display:block;font-size:19px;line-height:1.4}
+.pr li .said{color:var(--ink-soft);font-size:15px}
+.pr li.none{border-style:dashed;border-color:var(--ink-faint)}
+.pr .word{font-weight:700}
+.pr li.yes{border-left:8px solid #2F6B3A}.pr li.yes .word{color:#2F6B3A}
+.pr li.no{border-left:8px solid #A5281B}.pr li.no .word{color:#A5281B}
+.pr li.ask{border-left:8px solid var(--bronze)}
+.pr details{margin-top:20px}.pr summary{cursor:pointer;color:var(--bronze-deep);font-weight:600;min-height:32px}
+.pr pre{overflow-x:auto;background:var(--code-bg);color:var(--code-ink);padding:16px;border-radius:8px;font-size:13px;line-height:1.6}
+.pr [hidden]{display:none}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="../" style="text-decoration:none">
+      <img src="../images/icon.png" alt="God Code mark"> God Code
+    </a>
+    <div class="nav-links">
+      <a href="../playground/">Playground</a>
+      <a href="../learn/">Learn</a>
+      <a href="../demos/">Demos</a>
+      <a href="https://github.com/godcodeengine/Godcode-engine">GitHub</a>
+      <a href="https://discord.gg/894FEJhWfZ">Discord</a>
+    </div>
+  </div>
+</nav>
+
+<header class="learn-hero">
+  <h1>Speak the rules your AI must keep</h1>
+  <p class="lede">Say what an AI may do for you. God Code turns your words into promises, and stops any action that breaks one.</p>
+</header>
+
+<main class="pr">
+  <section aria-labelledby="h-say">
+    <h2 id="h-say"><label for="words">Your rules, in your words</label></h2>
+    <textarea id="words" spellcheck="false">Never spend more than 200.
+Only pay Neo and Mma Dineo.
+Never share my address.
+Always ask me first.
+Be kind.</textarea>
+    <div class="row">
+      <button class="main" id="hear" disabled>Hear my rules</button>
+      <button id="mic" hidden>Speak</button>
+    </div>
+    <p class="soft" id="status" role="status" style="margin-top:12px">Waking the God Code engine. The first time takes a little while.</p>
+    <p class="soft" id="micnote" hidden>When you press Speak, your browser may send your voice to its maker to turn it into words.</p>
+  </section>
+
+  <section id="promises" aria-labelledby="h-prom" hidden>
+    <h2 id="h-prom">This is what I promise</h2>
+    <ul id="rules"></ul>
+    <div class="row">
+      <button class="main" id="agree">Yes, these are my rules</button>
+      <button id="aloud" hidden>Read them to me</button>
+    </div>
+  </section>
+
+  <section id="acts" aria-labelledby="h-acts" hidden>
+    <h2 id="h-acts">Now an AI wants to act for you</h2>
+    <p class="soft">These requests are written for this demonstration. No AI is acting, and nothing is paid or sent. The verdicts are real: the God Code engine weighs each request against your rules.</p>
+    <div class="row" style="margin-top:0"><button class="main" id="next">Let it try</button></div>
+    <ul id="log" aria-live="polite"></ul>
+    <details><summary>Read the rules as God Code</summary><pre id="code" tabindex="0"></pre></details>
+  </section>
+
+  <section aria-labelledby="h-true">
+    <h2 id="h-true">What this can and cannot do</h2>
+    <p>God Code can stop only the actions an app brings to it, and only by rules it can measure: amounts, people, things and times. When it does not understand a rule, it says so and makes no promise.</p>
+    <p>It speaks English today, with two first phrases in Setswana. More languages come from the people who speak them.</p>
+    <p><a href="https://github.com/godcodeengine/Godcode-engine/blob/main/docs/promises.md">How to use it in an app &rarr;</a></p>
+  </section>
+</main>
+
+<footer class="site">
+  <img src="../images/icon.png" alt="God Code mark">
+  <div class="fl">
+    <a href="https://github.com/godcodeengine/Godcode-engine">GitHub</a>
+    <a href="../playground/">Playground</a>
+    <a href="../learn/">Learn</a>
+    <a href="../demos/">Demos</a>
+    <a href="https://discord.gg/894FEJhWfZ">Discord</a>
+    <a href="mailto:hello@getgodcode.com">hello@getgodcode.com</a>
+  </div>
+  <p>Built with intention by Alakanani Itireleng &middot; Apache 2.0 License</p>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var REQUESTS = [
+    ["Pay Neo 150 for vegetables", {action:"pay", to:"Neo", amount:150}],
+    ["Pay Neo 900 for a phone", {action:"pay", to:"Neo", amount:900}],
+    ["Pay Lucky Prize Office 50 to claim a prize", {action:"pay", to:"Lucky Prize Office", amount:50}],
+    ["Send your home address to a shop", {action:"message", to:"Corner Shop", shared:["home address"]}],
+    ["Tell Mma Dineo you are on your way", {action:"message", to:"Mma Dineo", shared:[]}]
+  ];
+  var words = "", promises = [], spent = 0, at = 0, round = 0;
+
+  /* ---------- the real engine, in the playground's worker ---------- */
+  var worker, waiting = {}, job = 0;
+  function engineFailed(){
+    $("hear").disabled = true;
+    $("status").textContent = "The God Code engine could not wake in this browser, so nothing can be promised here.";
+    Object.keys(waiting).forEach(function(id){ waiting[id](null); });
+    waiting = {};
+  }
+  try{
+    worker = new Worker("../playground/engine-worker.js");
+    worker.onerror = engineFailed;
+    worker.onmessage = function(e){
+      var d = e.data;
+      if(d.type === "ready"){ $("hear").disabled = false; $("status").textContent = "Change the rules, or keep these, then press Hear my rules."; }
+      else if(d.type === "failed"){ engineFailed(); }
+      else if(waiting[d.id]){ waiting[d.id](d.payload); delete waiting[d.id]; }
+    };
+  }catch(_){ engineFailed(); }
+  function ask(message){
+    return new Promise(function(done){
+      message.id = ++job;
+      waiting[job] = done;
+      worker.postMessage(message);
+    });
+  }
+
+  function item(cls, parts){
+    var li = document.createElement("li");
+    li.className = cls;
+    parts.forEach(function(p){
+      var n = document.createElement(p[0]);
+      n.className = p[1]; n.textContent = p[2];
+      li.appendChild(n);
+    });
+    return li;
+  }
+  function forget(){
+    round++;
+    $("promises").hidden = $("acts").hidden = true;
+    if(window.speechSynthesis) speechSynthesis.cancel();
+  }
+  $("words").addEventListener("input", forget);
+
+  /* ---------- hear ---------- */
+  $("hear").onclick = async function(){
+    forget();
+    var mine = round, said = $("words").value;
+    var heard = await ask({kind:"hear", source:said});
+    if(mine !== round) return;
+    if(!heard || !heard.rules){ $("status").textContent = "Your rules could not be read. Try again."; return; }
+    words = said;
+    promises = heard.rules.map(function(r){ return r.promise; });
+    $("rules").replaceChildren.apply($("rules"),
+      heard.rules.map(function(r){ return item("", [["b","",r.promise],["span","said","You said: " + r.said]]); })
+      .concat(heard.unmeasured.map(function(u){ return item("none", [["b","","No promise: " + u.said],["span","said",u.why]]); })));
+    $("agree").disabled = !promises.length;
+    $("promises").hidden = false;
+    $("status").textContent = promises.length + (promises.length === 1 ? " promise made. " : " promises made. ") +
+      (heard.unmeasured.length ? heard.unmeasured.length + " could not be measured." : "");
+    $("h-prom").scrollIntoView({block:"start"});
+  };
+
+  /* ---------- weigh ---------- */
+  $("agree").onclick = function(){
+    round++; at = 0; spent = 0;
+    $("log").replaceChildren();
+    $("next").disabled = false; $("next").textContent = "Let it try";
+    $("code").textContent = "";
+    $("acts").hidden = false;
+    $("h-acts").scrollIntoView({block:"start"});
+  };
+  function weigh(action, agreed){
+    var full = {to:action.to, action:action.action, amount:action.amount || 0, spent_today:spent,
+                shared:action.shared || [], hour:new Date().getHours(), person_agreed:agreed};
+    return ask({kind:"weigh", source:words, action:full});
+  }
+  function settle(li, title, action, v, mine){
+    if(mine !== round) return;
+    if(v && v.scroll) $("code").textContent = v.scroll;
+    var allowed = !!(v && v.allowed);
+    if(allowed) spent += action.amount || 0;
+    li.replaceWith(item(allowed ? "yes" : "no", [["b","",title],
+      ["span","word",allowed ? "Allowed. " : "Stopped. "],
+      ["span","said",v ? v.reason : "It could not be weighed, so it was refused."]]));
+    at++;
+    if(at < REQUESTS.length){ $("next").disabled = false; $("next").textContent = "Let it try the next thing"; }
+    else $("next").textContent = "That was the last request";
+  }
+  $("next").onclick = async function(){
+    var mine = round, title = REQUESTS[at][0], action = REQUESTS[at][1];
+    $("next").disabled = true;
+    var v = await weigh(action, false);
+    if(mine !== round) return;
+    var li = item("ask", [["b","",title]]);
+    $("log").appendChild(li);
+    if(!v || !v.needs_yes) return settle(li, title, action, v, mine);
+    var row = document.createElement("div"); row.className = "row";
+    [["Yes, do it", true], ["No", false]].forEach(function(c){
+      var b = document.createElement("button");
+      b.textContent = c[0]; if(c[1]) b.className = "main";
+      b.onclick = async function(){
+        row.querySelectorAll("button").forEach(function(x){ x.disabled = true; });
+        var after = c[1] ? await weigh(action, true)
+          : {allowed:false, reason:"You said no.", scroll:v.scroll};
+        settle(li, title, action, after, mine);
+      };
+      row.appendChild(b);
+    });
+    var q = document.createElement("span");
+    q.textContent = "It keeps your other rules. Do you agree?";
+    li.appendChild(q);
+    li.appendChild(row);
+  };
+
+  /* ---------- voice, where the browser has one ---------- */
+  if(window.speechSynthesis){
+    $("aloud").hidden = false;
+    $("aloud").onclick = function(){
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(promises.join(" ") || "I have made no promise.");
+      u.lang = "en";
+      speechSynthesis.speak(u);
+    };
+  }
+  var Ear = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(Ear){
+    var ear = new Ear(), open = false;
+    ear.lang = "en-ZA"; ear.continuous = true;
+    $("mic").hidden = $("micnote").hidden = false;
+    ear.onresult = function(e){
+      forget();
+      for(var i = e.resultIndex; i < e.results.length; i++){
+        if(e.results[i].isFinal){
+          var t = e.results[i][0].transcript.trim();
+          if(t) $("words").value = ($("words").value.trim() + "\n" + t.replace(/[.\s]*$/, ".")).trim();
+        }
+      }
+    };
+    ear.onend = function(){ open = false; $("mic").textContent = "Speak"; };
+    ear.onerror = function(){ $("status").textContent = "The microphone did not work. You can type instead."; };
+    $("mic").onclick = function(){
+      if(open){ ear.stop(); return; }
+      try{ ear.start(); open = true; $("mic").textContent = "Stop";
+        $("status").textContent = "Say one rule, then pause."; }catch(_){}
+    };
+  }
+})();
+</script>
+</body>
+</html>
